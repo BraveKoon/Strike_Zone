@@ -5,6 +5,9 @@
 
 ## [Unreleased]
 
+### 변경
+- EAS 프로젝트(`@bravekoon/strzone`) 연결 정보를 `app.json`에 기록 — CI가 매 실행마다 `eas init`을 다시 하지 않음
+
 ## [0.2.0] - 2026-11-26
 
 ### 추가
