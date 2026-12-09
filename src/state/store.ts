@@ -48,6 +48,14 @@ export interface AppState {
   streak: StreakState;
   leagues: LeagueRef[];
   settings: Settings;
+  /**
+   * 3D 크래시 가드: 3D 렌더를 시작하기 직전에 true로 저장하고, 첫 프레임들이 그려지면 false로 되돌린다.
+   * 앱이 시작되었는데 이 값이 true로 남아 있으면 직전 3D 시도가 앱을 종료시킨 것이므로 3D를 자동으로 끈다
+   * (네이티브 크래시는 JS 에러 경계로 못 잡고, 앱이 바로 죽으면 설정 화면에도 못 들어가기 때문).
+   */
+  gl3dProbe: boolean;
+  /** 크래시 가드가 3D를 자동으로 껐음(내 기록 설정에 안내 표시) */
+  render3dAutoOff: boolean;
 }
 
 const KEY = 'strzone:v1';
@@ -67,19 +75,25 @@ const initial = (): AppState => ({
   streak: EMPTY_STREAK,
   leagues: [],
   settings: { notify: false, haptics: true, relaxedTiming: false, notifyAsked: false, render3d: true },
+  gl3dProbe: false,
+  render3dAutoOff: false,
 });
 
 let state: AppState = initial();
 const listeners = new Set<() => void>();
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
+function persistNow(): Promise<void> {
+  const { hydrated: _h, ...persist } = state;
+  return AsyncStorage.setItem(KEY, JSON.stringify(persist)).catch(() => {});
+}
+
 function emit() {
   listeners.forEach((l) => l());
   if (!state.hydrated) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const { hydrated: _h, ...persist } = state;
-    AsyncStorage.setItem(KEY, JSON.stringify(persist)).catch(() => {});
+    persistNow();
   }, 250);
 }
 function set(patch: Partial<AppState>) {
@@ -105,6 +119,11 @@ export async function hydrate() {
     if (raw) {
       const saved = JSON.parse(raw) as Partial<AppState>;
       state = { ...initial(), ...saved, settings: { ...initial().settings, ...saved.settings }, hydrated: true };
+      if (saved.gl3dProbe) {
+        // 직전 3D 시도가 끝나지 못하고 앱이 종료됨 → 3D를 끄고 2D로 복구
+        state = { ...state, gl3dProbe: false, render3dAutoOff: true, settings: { ...state.settings, render3d: false } };
+        persistNow();
+      }
     } else state = { ...state, hydrated: true };
   } catch {
     state = { ...state, hydrated: true };
@@ -115,7 +134,17 @@ export async function hydrate() {
 export const actions = {
   setTeam: (teamId: string | null) => set({ teamId }),
   setNickname: (nickname: string) => set({ nickname: nickname.slice(0, 12) || state.nickname }),
-  updateSettings: (p: Partial<Settings>) => set({ settings: { ...state.settings, ...p } }),
+  updateSettings: (p: Partial<Settings>) =>
+    set({ settings: { ...state.settings, ...p }, ...(p.render3d === true ? { render3dAutoOff: false } : {}) }),
+  /** 3D 시작 직전 호출. 저장이 끝난 뒤 resolve → 그 다음에 3D를 만든다 */
+  async armGl3dProbe() {
+    state = { ...state, gl3dProbe: true };
+    await persistNow();
+  },
+  /** 3D가 정상적으로 그려진 뒤 호출 */
+  clearGl3dProbe() {
+    if (state.gl3dProbe) set({ gl3dProbe: false });
+  },
   addLeague: (l: LeagueRef) =>
     set({ leagues: state.leagues.some((x) => x.code === l.code) ? state.leagues : [...state.leagues, l] }),
   completeRound(round: RoundRecord) {

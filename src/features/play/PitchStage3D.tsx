@@ -22,7 +22,7 @@ const v3 = (p: { x: number; y: number; z: number }) => new THREE.Vector3(p.x, p.
  *  - 공개 단계: 존이 3D 박스로 220ms 페이드인, 카메라가 1루 쪽 사선으로 이동(리플레이 시점), 궤적이 판정 색 튜브로.
  *  - 모션 줄이기: 비행/카메라 이동 없이 즉시 표시.
  */
-export function PitchStage3D(props: StageProps) {
+export function PitchStage3D(props: StageProps & { onGlReady?: () => void }) {
   const th = useTheme();
   const reduce = useReduceMotion();
   const { pitch, mode, userCall, showVerdict, simulatedBadge } = props;
@@ -41,7 +41,7 @@ export function PitchStage3D(props: StageProps) {
         <directionalLight position={[-30, 40, -60]} intensity={0.6} color="#9FB7FF" />
         <Ballpark accent={th.accent} />
         <Batter heightCm={pitch.batterHeightCm} />
-        <PitchScene {...props} accent={th.accent} reduce={reduce} />
+        <PitchScene {...props} accent={th.accent} reduce={reduce} onGlReady={props.onGlReady} />
       </Canvas>
       <StageOverlay pitch={pitch} mode={mode} userCall={userCall} showVerdict={showVerdict} simulatedBadge={simulatedBadge} delayMs={reduce ? 0 : 520} />
     </View>
@@ -156,7 +156,7 @@ function Batter({ heightCm }: { heightCm: number }) {
   );
 }
 
-function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, reduce }: StageProps & { accent: string; reduce: boolean }) {
+function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, reduce, onGlReady }: StageProps & { accent: string; reduce: boolean; onGlReady?: () => void }) {
   const verdict = useMemo(() => judge(pitch), [pitch]);
   const verdictColor = verdict.call === 'strike' ? OK : BAD;
   const k = useMemo(() => pitchKinematics(pitch), [pitch]);
@@ -169,6 +169,7 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
   const endCb = useRef(onFlightEnd);
   endCb.current = onFlightEnd;
   const zoneT = useRef(0);
+  const frames = useRef(0);
   const look = useRef(v3(CAMERA.umpire.look));
 
   // ── 궤적선 ──
@@ -246,6 +247,8 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
   }, [flightKey, pitch.id, skipFlight]);
 
   useFrame((state, dt) => {
+    // 첫 프레임들이 네이티브에서 문제없이 그려졌으면 크래시 가드 해제
+    if (frames.current < 12 && ++frames.current === 12) onGlReady?.();
     const now = state.clock.elapsedTime * 1000;
     let u = 1;
     if (!done.current) {
