@@ -16,7 +16,7 @@ export default function Me() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const th = useTheme();
-  const { answers, rounds, streak, teamId, settings, nickname } = useStore((s) => s);
+  const { answers, rounds, streak, teamId, settings, nickname, render3dAutoOff } = useStore((s) => s);
   const standing = useStanding();
   const stats = useMemo(() => {
     const wk = kstWeekKey(Date.now());
@@ -80,6 +80,12 @@ export default function Me() {
           <Setting label="3D 판정 연출 (끄면 2D 간단 보기)" value={settings.render3d} onChange={(v) => actions.updateSettings({ render3d: v })} />
           <Setting label="시간 제한 없이 판정 (접근성)" value={settings.relaxedTiming} onChange={(v) => actions.updateSettings({ relaxedTiming: v })} />
         </Card>
+        {render3dAutoOff ? (
+          <Card accent>
+            <T size={14} weight="800">3D 화면이 이 기기에서 앱을 종료시켜 자동으로 꺼졌어요.</T>
+            <Muted size={13} weight="600" style={{ marginTop: 4 }}>2D로 계속 즐길 수 있어요. 위 설정에서 다시 켜 볼 수 있습니다.</Muted>
+          </Card>
+        ) : null}
         <Muted size={12} weight="600">알파 단계에서는 실제 경기 영상·추적 데이터 대신 시뮬레이션 투구를 사용해요. 금전 보상·베팅 요소는 없어요.</Muted>
       </ScrollView>
     </Screen>

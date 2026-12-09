@@ -1,6 +1,6 @@
-import { Component, type ReactNode } from 'react';
-import { Platform } from 'react-native';
-import { useStore } from '../../state/store';
+import { Component, useEffect, useState, type ReactNode } from 'react';
+import { Platform, View } from 'react-native';
+import { actions, useStore } from '../../state/store';
 import { PitchStage } from './PitchStage';
 import { PitchStage3D } from './PitchStage3D';
 import type { StageProps } from './StageOverlay';
@@ -33,10 +33,24 @@ class GLBoundary extends Component<{ fallback: ReactNode; children: ReactNode },
 /** 판정 스테이지 진입점: 설정(3D 연출)과 기기 지원 여부에 따라 3D/2D 선택. 두 구현은 같은 props·같은 판정 데이터를 쓴다. */
 export function Stage(props: StageProps) {
   const use3d = useStore((s) => s.settings.render3d);
-  if (!use3d || !HAS_GL) return <PitchStage {...props} />;
+  const enabled = use3d && HAS_GL;
+  const [armed, setArmed] = useState(false);
+
+  // 크래시 가드: 3D를 만들기 전에 '시도 중' 표시를 저장해 둔다(저장 완료 후에 3D 시작).
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    actions.armGl3dProbe().then(() => alive && setArmed(true));
+    return () => {
+      alive = false;
+    };
+  }, [enabled]);
+
+  if (!enabled) return <PitchStage {...props} />;
+  if (!armed) return <View style={{ flex: 1, borderRadius: 24, minHeight: 260, backgroundColor: '#04070C' }} />;
   return (
     <GLBoundary fallback={<PitchStage {...props} />}>
-      <PitchStage3D {...props} />
+      <PitchStage3D {...props} onGlReady={actions.clearGl3dProbe} />
     </GLBoundary>
   );
 }
