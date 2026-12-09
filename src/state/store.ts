@@ -141,6 +141,10 @@ export const actions = {
     state = { ...state, gl3dProbe: true };
     await persistNow();
   },
+  /** 크래시 리포터가 3D를 껐을 때 안내 표시용 */
+  markRender3dAutoOff() {
+    set({ render3dAutoOff: true });
+  },
   /** 3D가 정상적으로 그려진 뒤 호출 */
   clearGl3dProbe() {
     if (state.gl3dProbe) set({ gl3dProbe: false });
