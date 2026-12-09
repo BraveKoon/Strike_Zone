@@ -5,7 +5,7 @@
  */
 export const WEB_BASE_URL = 'https://bravekoon.github.io/-';
 /** App Store Connect의 Apple ID(숫자). 앱 등록 후 채우면 초대 페이지·공유 문구에 스토어 링크가 붙는다. */
-export const APP_STORE_ID = '';
+export const APP_STORE_ID = '6845024151';
 
 export const appStoreUrl = () => (APP_STORE_ID ? `https://apps.apple.com/kr/app/id${APP_STORE_ID}` : `${WEB_BASE_URL}/`);
 /** 리그 초대: 웹 착지 페이지가 strzone://l/CODE 로 앱을 열거나 설치를 안내한다 */

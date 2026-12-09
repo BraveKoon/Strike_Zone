@@ -5,7 +5,10 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
 ### 변경
+- App Store Connect 앱(Apple ID `6845024151`) 연결: 리그 초대·공유 문구가 App Store 링크를 가리키고, TestFlight 업로드가 `eas.json`의 Apple ID를 사용(GitHub 변수 없이 동작)
 - EAS 프로젝트(`@bravekoon/strzone`) 연결 정보를 `app.json`에 기록 — CI가 매 실행마다 `eas init`을 다시 하지 않음
 
 ## [0.2.0] - 2026-11-26

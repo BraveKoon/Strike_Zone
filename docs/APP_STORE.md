@@ -55,14 +55,14 @@ npx eas-cli@27.11.0 credentials -p ios       # 메뉴에서 production 프로필
 ## 4. App Store Connect 앱 등록 ☐
 1. App Store Connect → 나의 앱 → **＋ → 신규 앱**: 플랫폼 iOS / 이름 `스트존 - 야구 판정 구단 대항전`(이미 쓰인 이름이면 변경) / 기본 언어 **한국어** / 번들 ID `app.strzone.fan`(3단계 후 목록에 나타남) / SKU `strzone-ios`.
 2. 앱 → 앱 정보 → **Apple ID**(숫자 10자리 내외) 복사.
-3. GitHub → Settings → Secrets and variables → Actions → **Variables** 탭 → `ASC_APP_ID` = 그 숫자.
-4. 그 숫자를 알려주시면 `src/config.ts`의 `APP_STORE_ID`에 넣어 초대 페이지·공유 문구에 스토어 링크를 연결하겠습니다.
+3. 그 숫자를 Claude에게 알려주세요 → `eas.json`(`submit.production.ios.ascAppId`)과 `src/config.ts`(`APP_STORE_ID`, 초대 페이지·공유 문구의 스토어 링크)에 커밋됩니다. Apple ID는 비밀값이 아닙니다. (원하면 GitHub 변수 `ASC_APP_ID`로 덮어쓸 수도 있습니다 — 변수가 우선)
+   - 현재 값: `6845024151`
 
 ## 5. iOS 빌드 → TestFlight 업로드 (자동)
 - **자동**: 버전을 올린 PR이 `main`에 머지되면 Release 워크플로가 GitHub Release를 만든 뒤 `app-store.yml`을 호출합니다.
 - **수동**: Actions → *App Store (iOS 빌드 → TestFlight 업로드)* → Run workflow.
 - 흐름: `npm ci` → EAS 프로젝트 연결 → `eas build -p ios --profile production --non-interactive --wait`(빌드 번호는 EAS가 자동 증가) → `eas submit … --non-interactive`(TestFlight 업로드).
-- `EXPO_TOKEN`이 없으면 경고만 남기고 건너뜁니다. `ASC_APP_ID`가 없으면 빌드만 하고 업로드는 건너뜁니다.
+- `EXPO_TOKEN`이 없으면 경고만 남기고 건너뜁니다. Apple ID가 없으면 빌드만 하고 업로드는 건너뜁니다.
 
 ## 6. TestFlight 실기기 테스트 ☐
 App Store Connect → TestFlight → 내부 테스트 그룹에 본인 추가 → iPhone의 TestFlight 앱으로 설치. 아직 검증하지 못한 항목:
