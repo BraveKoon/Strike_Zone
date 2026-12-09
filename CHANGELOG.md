@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-09
+
+### 변경
+- Expo SDK 58.1 권장 버전으로 의존성 정렬(`expo` 58.1.2, `expo-router` 58.0.35, `expo-notifications` 58.1.11, `expo-file-system` 58.0.17, `expo-sharing` 58.0.24, `expo-splash-screen` 58.0.15, `expo-status-bar` 58.0.6, `react-native-screens` 4.31.0) — EAS 빌드의 `expo doctor` 경고 해소
+
 ## [0.2.1] - 2026-12-09
 
 ### 변경
