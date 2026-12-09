@@ -23,7 +23,10 @@ let current: CrashInfo | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+let epoch = 0;
 export const getCrash = () => current;
+/** 오류 화면을 닫을 때마다 증가 → 화면 트리를 다시 만들어 재시도하는 키로 사용 */
+export const getCrashEpoch = () => epoch;
 export function subscribeCrash(l: () => void) {
   listeners.add(l);
   return () => {
@@ -32,6 +35,7 @@ export function subscribeCrash(l: () => void) {
 }
 export function dismissCrash() {
   current = null;
+  epoch += 1;
   AsyncStorage.removeItem(KEY).catch(() => {});
   emit();
 }
