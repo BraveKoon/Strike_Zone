@@ -2,7 +2,7 @@
   "expo": {
     "name": "스트존",
     "slug": "strzone",
-    "version": "0.2.4",
+    "version": "0.2.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "strzone",

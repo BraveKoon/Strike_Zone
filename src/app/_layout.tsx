@@ -1,20 +1,31 @@
 import '../services/crashReporter'; // 반드시 가장 먼저: 치명 오류를 앱 종료 대신 화면 표시로 바꾼다
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BG } from '../core/teams';
 import { track } from '../services/analytics';
 import { syncNotifications } from '../services/notifications';
 import { getState, hydrate, useStore } from '../state/store';
-import { CrashBoundary, CrashOverlay } from '../ui/CrashOverlay';
+import { getCrashEpoch, subscribeCrash } from '../services/crashReporter';
+import { CrashBoundary, CrashOverlay, RenderCrashProbe } from '../ui/CrashOverlay';
 
+/**
+ * 오류 화면(CrashOverlay)은 경계(CrashBoundary) **바깥**에 둔다.
+ * 안쪽에 두면 렌더 오류로 경계가 작동할 때 오버레이까지 함께 사라져 빈 화면만 남는다(0.2.4 버그).
+ * 오류 화면을 닫으면 epoch가 바뀌어 경계 안쪽 트리를 새로 만들어 재시도한다.
+ */
 export default function RootLayout() {
+  const epoch = useSyncExternalStore(subscribeCrash, getCrashEpoch, getCrashEpoch);
   return (
-    <CrashBoundary>
-      <RootLayoutInner />
+    <View style={{ flex: 1, backgroundColor: BG }}>
+      <CrashBoundary key={epoch}>
+        <RootLayoutInner />
+        <RenderCrashProbe />
+      </CrashBoundary>
       <CrashOverlay />
-    </CrashBoundary>
+    </View>
   );
 }
 

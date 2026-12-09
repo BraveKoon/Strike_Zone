@@ -23,6 +23,14 @@ export class CrashBoundary extends Component<{ children: ReactNode }, { failed: 
   }
 }
 
+/** 테스트 훅: globalThis.__strzoneForceRenderCrash가 참이면 렌더 중 오류를 일으킨다(웹 E2E에서 렌더 오류 경로 검증용) */
+export function RenderCrashProbe() {
+  if ((globalThis as unknown as { __strzoneForceRenderCrash?: boolean }).__strzoneForceRenderCrash) {
+    throw new Error('강제 렌더 오류(테스트)');
+  }
+  return null;
+}
+
 export function CrashOverlay() {
   const crash = useSyncExternalStore(subscribeCrash, getCrash, getCrash);
   useEffect(() => {
