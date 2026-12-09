@@ -1,3 +1,4 @@
+import '../services/crashReporter'; // 반드시 가장 먼저: 치명 오류를 앱 종료 대신 화면 표시로 바꾼다
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
@@ -6,8 +7,18 @@ import { BG } from '../core/teams';
 import { track } from '../services/analytics';
 import { syncNotifications } from '../services/notifications';
 import { getState, hydrate, useStore } from '../state/store';
+import { CrashBoundary, CrashOverlay } from '../ui/CrashOverlay';
 
 export default function RootLayout() {
+  return (
+    <CrashBoundary>
+      <RootLayoutInner />
+      <CrashOverlay />
+    </CrashBoundary>
+  );
+}
+
+function RootLayoutInner() {
   const router = useRouter();
   const pathname = usePathname();
   const hydrated = useStore((s) => s.hydrated);
