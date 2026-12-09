@@ -80,6 +80,12 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "owner": "bravekoon",
+    "extra": {
+      "eas": {
+        "projectId": "b781a638-8f6e-4963-ba51-99da22c673bf"
+      }
     }
   }
 }
