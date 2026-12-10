@@ -56,6 +56,8 @@ export interface AppState {
   gl3dProbe: boolean;
   /** 크래시 가드가 3D를 자동으로 껐음(내 기록 설정에 안내 표시) */
   render3dAutoOff: boolean;
+  /** 0.3.1: 3D 불러오기 실패가 가드를 잘못 작동시켜 3D가 꺼진 기기를 한 번 복구했는지(복구는 1회만) */
+  render3dReset?: boolean;
 }
 
 const KEY = 'strzone:v1';
@@ -119,9 +121,13 @@ export async function hydrate() {
     if (raw) {
       const saved = JSON.parse(raw) as Partial<AppState>;
       state = { ...initial(), ...saved, settings: { ...initial().settings, ...saved.settings }, hydrated: true };
-      if (saved.gl3dProbe) {
+      if (saved.render3dAutoOff && !saved.render3dReset && !saved.gl3dProbe) {
+        // 0.2.6~0.3.0: 3D 모듈 불러오기 실패 때도 가드가 3D를 꺼 버렸다 → 한 번만 되돌려 다시 시도(진짜 크래시면 가드가 다시 끈다)
+        state = { ...state, render3dAutoOff: false, render3dReset: true, settings: { ...state.settings, render3d: true } };
+        persistNow();
+      } else if (saved.gl3dProbe) {
         // 직전 3D 시도가 끝나지 못하고 앱이 종료됨 → 3D를 끄고 2D로 복구
-        state = { ...state, gl3dProbe: false, render3dAutoOff: true, settings: { ...state.settings, render3d: false } };
+        state = { ...state, gl3dProbe: false, render3dAutoOff: true, render3dReset: true, settings: { ...state.settings, render3d: false } };
         persistNow();
       }
     } else state = { ...state, hydrated: true };
@@ -143,7 +149,7 @@ export const actions = {
   },
   /** 크래시 리포터가 3D를 껐을 때 안내 표시용 */
   markRender3dAutoOff() {
-    set({ render3dAutoOff: true });
+    set({ render3dAutoOff: true, render3dReset: true });
   },
   /** 3D가 정상적으로 그려진 뒤 호출 */
   clearGl3dProbe() {
