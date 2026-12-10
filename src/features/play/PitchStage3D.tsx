@@ -3,10 +3,12 @@ import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import * as THREE from 'three';
 import { BAD, OK } from '../../core/teams';
-import { BALL_RADIUS_FT, CAMERA, MOUND_Z, pitchKinematics, positionAt, sampleFlight3D, verticalFov, zoneBox } from '../../core/trajectory3d';
+import { BALL_RADIUS_FT, CAMERA, pitchKinematics, positionAt, sampleFlight3D, verticalFov, zoneBox } from '../../core/trajectory3d';
 import { judge, nearestPointOnRect } from '../../core/zone';
 import { useReduceMotion } from '../../ui/primitives';
 import { useTheme } from '../../ui/theme';
+import { Ballpark } from './Ballpark3D';
+import { BatterFigure, PitcherFigure } from './Figures3D';
 import { StageOverlay, stageLabel, type StageProps } from './StageOverlay';
 
 /** 화면상 비행 시간. 실제 비행(약 0.4~0.6초)을 약 2배 슬로모로 보여준다. */
@@ -32,7 +34,7 @@ export function PitchStage3D(props: StageProps & { onGlReady?: () => void }) {
         style={StyleSheet.absoluteFill}
         dpr={[1, 2]}
         gl={{ antialias: true }}
-        camera={{ fov: 44, near: 0.05, far: 900, position: [CAMERA.umpire.pos.x, CAMERA.umpire.pos.y, CAMERA.umpire.pos.z] }}>
+        camera={{ fov: 44, near: 0.5, far: 900, position: [CAMERA.umpire.pos.x, CAMERA.umpire.pos.y, CAMERA.umpire.pos.z] }}>
         <color attach="background" args={[SKY]} />
         <fog attach="fog" args={[SKY, 160, 700]} />
         <hemisphereLight args={['#B9CCE4', '#21160C', 0.75]} />
@@ -40,119 +42,13 @@ export function PitchStage3D(props: StageProps & { onGlReady?: () => void }) {
         <directionalLight position={[18, 60, 28]} intensity={2.1} />
         <directionalLight position={[-30, 40, -60]} intensity={0.6} color="#9FB7FF" />
         <Ballpark accent={th.accent} />
-        <Batter heightCm={pitch.batterHeightCm} />
+        <group position={[-2.95, 0, 0.8]}>
+          <BatterFigure heightCm={pitch.batterHeightCm} jersey="#E9EDF1" pants="#CBD3DC" helmet={th.accent} />
+        </group>
         <PitchScene {...props} accent={th.accent} reduce={reduce} onGlReady={props.onGlReady} />
       </Canvas>
       <StageOverlay pitch={pitch} mode={mode} userCall={userCall} showVerdict={showVerdict} simulatedBadge={simulatedBadge} delayMs={reduce ? 0 : 520} />
     </View>
-  );
-}
-
-/** 구장: 잔디, 홈 흙 원, 마운드+투수판, 홈플레이트, 타석, 파울라인, 외야 벽 + 구단 컬러 리본 전광판 */
-function Ballpark({ accent }: { accent: string }) {
-  const plate = useMemo(() => {
-    const s = new THREE.Shape();
-    const i = 1 / 12;
-    // shape y → world −z (아래 rotation). 앞면(z=0) → 뒤 꼭짓점(z=+17in)
-    s.moveTo(-8.5 * i, 0);
-    s.lineTo(8.5 * i, 0);
-    s.lineTo(8.5 * i, -8.5 * i);
-    s.lineTo(0, -17 * i);
-    s.lineTo(-8.5 * i, -8.5 * i);
-    s.closePath();
-    return new THREE.ShapeGeometry(s);
-  }, []);
-  const boxes = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    const pts: number[] = [];
-    const rect = (x0: number, z0: number, x1: number, z1: number) => {
-      const y = 0.012;
-      const c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-      for (let k = 0; k < 4; k++) {
-        const a = c[k];
-        const b = c[(k + 1) % 4];
-        pts.push(a[0], y, a[1], b[0], y, b[1]);
-      }
-    };
-    const inner = 14.5 / 12;
-    rect(-inner - 4, -2.3, -inner, 3.7); // 타석(4ft×6ft)
-    rect(inner, -2.3, inner + 4, 3.7);
-    rect(-1.75, 3.7, 1.75, 11.7); // 포수석
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    return g;
-  }, []);
-  const foul = useMemo(() => {
-    // 파울라인: 홈플레이트 뒤 꼭짓점에서 1·3루 방향 45°, 1px 선(사선 시점에서 화면을 가로지르지 않게)
-    const g = new THREE.BufferGeometry();
-    const L = 330 / Math.SQRT2;
-    g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.012, 17 / 12, -L, 0.012, -L, 0, 0.012, 17 / 12, L, 0.012, -L], 3));
-    return g;
-  }, []);
-  useEffect(() => () => { plate.dispose(); boxes.dispose(); foul.dispose(); }, [plate, boxes, foul]);
-
-  return (
-    <group>
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.01, -120]}>
-        <planeGeometry args={[900, 900]} />
-        <meshStandardMaterial color="#0D3A20" roughness={1} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0.7]}>
-        <circleGeometry args={[13, 48]} />
-        <meshStandardMaterial color="#5B3C22" roughness={1} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.002, MOUND_Z + 15]}>
-        <planeGeometry args={[6, 50]} />
-        <meshStandardMaterial color="#14472A" roughness={1} />
-      </mesh>
-      <mesh position={[0, 0.35, MOUND_Z]}>
-        <cylinderGeometry args={[7, 9, 0.7, 40]} />
-        <meshStandardMaterial color="#5B3C22" roughness={1} />
-      </mesh>
-      <mesh position={[0, 0.72, MOUND_Z]}>
-        <boxGeometry args={[2, 0.06, 0.5]} />
-        <meshStandardMaterial color="#F4F6F8" />
-      </mesh>
-      <mesh geometry={plate} rotation-x={-Math.PI / 2} position={[0, 0.015, 0]}>
-        <meshStandardMaterial color="#F4F6F8" roughness={0.6} />
-      </mesh>
-      <lineSegments geometry={boxes}>
-        <lineBasicMaterial color="#E8ECEF" transparent opacity={0.8} />
-      </lineSegments>
-      <lineSegments geometry={foul}>
-        <lineBasicMaterial color="#E8ECEF" transparent opacity={0.7} />
-      </lineSegments>
-      {/* 외야 벽 + 구단 컬러 리본 전광판 */}
-      <mesh position={[0, 14, -390]}>
-        <boxGeometry args={[1100, 28, 2]} />
-        <meshStandardMaterial color="#0A1018" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 20, -388.9]}>
-        <planeGeometry args={[1100, 3.2]} />
-        <meshBasicMaterial color={accent} toneMapped={false} fog={false} />
-      </mesh>
-    </group>
-  );
-}
-
-function Batter({ heightCm }: { heightCm: number }) {
-  const H = heightCm / 30.48;
-  const r = 0.62;
-  return (
-    <group position={[-2.55, 0, 0.8]}>
-      <mesh position={[0, H * 0.46, 0]}>
-        <capsuleGeometry args={[r, H * 0.62, 6, 16]} />
-        <meshStandardMaterial color="#1B2533" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, H - 0.42, 0]}>
-        <sphereGeometry args={[0.42, 20, 16]} />
-        <meshStandardMaterial color="#232F40" roughness={0.5} />
-      </mesh>
-      {/* 배트 */}
-      <mesh position={[0.35, H * 0.78, -0.6]} rotation={[0.9, 0, -0.35]}>
-        <cylinderGeometry args={[0.05, 0.1, 2.8, 10]} />
-        <meshStandardMaterial color="#6E4B2A" roughness={0.6} />
-      </mesh>
-    </group>
   );
 }
 
@@ -171,6 +67,8 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
   const zoneT = useRef(0);
   const frames = useRef(0);
   const look = useRef(v3(CAMERA.umpire.look));
+  /** 공 비행 진행률(0→1). 투수 팔로스루 애니메이션이 읽는다 */
+  const progress = useRef(1);
 
   // ── 궤적선 ──
   const trail = useMemo(() => {
@@ -259,6 +157,7 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
         endCb.current?.();
       }
     }
+    progress.current = u;
     const p = positionAt(k, k.T * u);
     if (ball.current) {
       ball.current.position.set(p.x, p.y, p.z);
@@ -298,6 +197,7 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
   const R = BALL_RADIUS_FT;
   return (
     <group>
+      <PitcherFigure releaseX={pitch.releaseX} releaseZ={pitch.releaseZ} progress={progress} jersey="#8E9BAB" pants="#A9B4C0" cap="#1B2533" />
       <primitive object={trail.obj} />
       <primitive object={trail.tube} />
       <group visible>
