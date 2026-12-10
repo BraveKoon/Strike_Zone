@@ -1,3 +1,4 @@
+import '../services/polyfills'; // RN에 없는 Node API 보정(three 등이 불러오는 즉시 사용) — crashReporter보다도 먼저
 import '../services/crashReporter'; // 반드시 가장 먼저: 치명 오류를 앱 종료 대신 화면 표시로 바꾼다
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

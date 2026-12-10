@@ -5,6 +5,13 @@
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-10
+
+### 수정
+- **폰에서 3D가 안 뜨던 진짜 원인 수정: `process.emitWarning is not a function`.** 0.3.1의 오류 화면이 알려준 원인이다. three 0.187의 CommonJS 진입 파일(`three.cjs`)은 불러오는 즉시 `process.emitWarning(...)`을 호출하는데, RN(Hermes)의 `process`에는 이 함수가 없어 3D 모듈 전체가 초기화에 실패했다(r3f 네이티브가 `require('three')`로 이 파일을 씀). 웹/Node에는 `emitWarning`이 있어서 웹 테스트로는 드러나지 않았다. 0.2.x 시작 크래시도 같은 계통(`play → Stage → PitchStage3D` 초기화 실패를 Metro가 삼킴)일 가능성이 높다
+  - `src/services/polyfills.ts`로 `process.emitWarning`을 보정하고, `_layout.tsx`·`Stage.tsx`에서 가장 먼저 불러옴
+- **네이티브 번들 초기화 검증 추가(`npm run verify:native`, CI 포함).** 실제 iOS 번들을 만들어 Hermes 유사 샌드박스(`process={}`, Node 전용 API 없음, 네이티브 모듈은 스텁)에서 three·expo-gl·expo-asset·r3f·`PitchStage3D`·알림·햅틱·저장소를 require해 본다. 수정 전에는 `emitWarning` 오류를 그대로 재현하고, 수정 후에는 통과한다. 한계: 네이티브 모듈 실제 존재/GL 컨텍스트 생성은 실기기에서만 확인 가능
+
 ## [0.3.1] - 2026-12-10
 
 ### 수정

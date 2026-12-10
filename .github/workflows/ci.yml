@@ -35,6 +35,11 @@ jobs:
         run: npm run verify:sql
         env:
           PG_BASE_URL: postgresql://postgres:postgres@localhost:5432
+      - name: 네이티브(iOS) 번들 모듈 초기화 검증 (Hermes 유사 샌드박스)
+        run: npm run verify:native
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
       - name: 웹 번들 (Metro)
         run: npx expo export --platform web --output-dir dist
         env:
