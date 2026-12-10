@@ -1,3 +1,4 @@
+import '../../services/polyfills'; // three가 불러와지기 전에 반드시 적용
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { reportCrash } from '../../services/crashReporter';
