@@ -2,12 +2,12 @@
   "expo": {
     "name": "스트존",
     "slug": "strzone",
-    "version": "0.3.2",
+    "version": "0.4.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "strzone",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0F14",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F3F1EA",
     "ios": {
       "bundleIdentifier": "app.strzone.fan",
       "supportsTablet": false,
@@ -51,7 +51,7 @@
     "android": {
       "package": "app.strzone.fan",
       "adaptiveIcon": {
-        "backgroundColor": "#0B0F14",
+        "backgroundColor": "#1F6B47",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -66,7 +66,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B0F14",
+          "backgroundColor": "#F3F1EA",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
         }
@@ -74,7 +74,7 @@
       [
         "expo-notifications",
         {
-          "color": "#F2B705"
+          "color": "#1F6B47"
         }
       ]
     ],

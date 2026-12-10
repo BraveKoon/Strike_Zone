@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { kstWeekKey } from '../../core/dates';
 import { summarizeRound } from '../../core/scoring';
 import { liveStreak } from '../../core/streak';
-import { OK, SURFACE_2, teamName } from '../../core/teams';
+import { BAD, LINE, OK, teamName } from '../../core/teams';
 import { useStanding } from '../../features/standing';
 import { requestPermission, syncNotifications } from '../../services/notifications';
 import { actions, useStore } from '../../state/store';
@@ -30,8 +30,8 @@ export default function Me() {
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 40, gap: 14 }}>
         <View>
-          <T size={13} weight="900" color={th.accent} style={{ letterSpacing: 2 }}>MY RECORD</T>
-          <T size={28} weight="900">{nickname}</T>
+          <Muted size={13} weight="600">내 기록</Muted>
+          <T size={28} weight="800">{nickname}</T>
           <Muted size={14} weight="700">{teamId ? teamName(teamId) : '응원 구단 미선택'} · 가입 없이 이 기기에 저장돼요</Muted>
         </View>
 
@@ -61,7 +61,7 @@ export default function Me() {
                 <Muted size={12} weight="700">{new Date(r.ts).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · {s.score}점</Muted>
               </View>
               <View style={{ flexDirection: 'row', gap: 4 }}>
-                {r.results.map((x, i) => <T key={i} size={14} weight="900" color={x.correct ? OK : '#FF6B6B'}>{x.correct ? '✓' : '✕'}</T>)}
+                {r.results.map((x, i) => <T key={i} size={14} weight="900" color={x.correct ? OK : BAD}>{x.correct ? '✓' : '✕'}</T>)}
               </View>
               <Button style={{ minWidth: 76 }} variant="secondary" label="공유" onPress={() => router.push({ pathname: '/share', params: { kind: 'round', id: r.id } })} />
             </Card>
@@ -97,7 +97,7 @@ function Setting({ label, value, onChange }: { label: string; value: boolean; on
   return (
     <View style={styles.setting}>
       <T size={15} weight="700" style={{ flex: 1 }}>{label}</T>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: th.accent, false: '#3A4654' }} thumbColor="#FFFFFF" />
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: th.accent, false: '#C4BFAE' }} thumbColor="#FFFFFF" />
     </View>
   );
 }
@@ -105,5 +105,5 @@ function Setting({ label, value, onChange }: { label: string; value: boolean; on
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', gap: 10 },
   roundRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
-  setting: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderBottomColor: SURFACE_2 },
+  setting: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderBottomColor: LINE },
 });

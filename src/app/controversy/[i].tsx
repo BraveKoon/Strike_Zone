@@ -55,7 +55,7 @@ export default function Controversy() {
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32, gap: 14 }}>
         <View>
-          <T size={13} weight="900" color={th.accent} style={{ letterSpacing: 1 }}>오늘의 논란 판정 {idx + 1}/{count}</T>
+          <Muted size={13} weight="600">오늘의 논란 판정 {idx + 1}/{count}</Muted>
           <T size={22} weight="900">{item.pitch.label}</T>
           <Muted size={13} weight="700">{item.pitch.source === 'simulated' ? '시뮬레이션 투구·투표 (실제 경기 아님)' : '경기 추적 데이터'}</Muted>
         </View>

@@ -73,6 +73,6 @@ export function StageOverlay({ pitch, mode, userCall, showVerdict, simulatedBadg
 
 const styles = StyleSheet.create({
   stamp: { position: 'absolute', top: 14, left: 0, right: 0, alignItems: 'center', gap: 2 },
-  badge: { position: 'absolute', bottom: 10, right: 12, backgroundColor: '#0B0F14CC', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  shadow: { textShadowColor: '#000000CC', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  badge: { position: 'absolute', bottom: 10, right: 12, backgroundColor: '#FFFFFFCC', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  shadow: { textShadowColor: '#FFFFFFCC', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
 });

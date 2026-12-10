@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatCountdown, kstWeekKey, msUntilWeekEnd, weekLabel } from '../../core/dates';
-import { SURFACE, SURFACE_2, TEXT, TEXT_MUTED, teamName, teamTheme } from '../../core/teams';
+import { LINE, SURFACE, SURFACE_2, TEXT, TEXT_MUTED, teamName, teamTheme } from '../../core/teams';
 import { useStanding } from '../../features/standing';
 import { api } from '../../services/api';
 import { useStore } from '../../state/store';
@@ -34,8 +34,8 @@ export default function Ranking() {
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 32, gap: 14 }}>
         <View>
-          <T size={13} weight="900" color={th.accent} style={{ letterSpacing: 2 }}>WEEKLY SEASON · {weekLabel(kstWeekKey(now))}</T>
-          <T size={28} weight="900">구단 랭킹</T>
+          <Muted size={13} weight="600">이번 주 시즌 · {weekLabel(kstWeekKey(now))}</Muted>
+          <T size={28} weight="800">구단 랭킹</T>
           <Muted size={14} weight="700">시즌 종료까지 {formatCountdown(msUntilWeekEnd(now))} · 월요일 00:00 리셋{api.simulated ? ' · 시뮬레이션 집계' : ''}</Muted>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -68,7 +68,7 @@ export default function Ranking() {
                   key={r.teamId}
                   accessible
                   accessibilityLabel={`${r.rank}위 ${teamName(r.teamId)} 정확도 ${pct}퍼센트, 참여 ${r.players}명${r.provisional ? ', 잠정' : ''}${mine ? ', 내 구단' : ''}`}
-                  style={[styles.row, mine && { borderColor: th.accent, borderWidth: 2 }]}>
+                  style={[styles.row, mine && { borderColor: th.accent, backgroundColor: '#FFFFFF', borderWidth: 2 }]}>
                   <T size={26} weight="900" color={mine ? th.accent : TEXT} style={{ width: 40 }}>{r.rank}</T>
                   <View style={{ flex: 1, gap: 6 }}>
                     <View style={styles.between}>
@@ -117,9 +117,9 @@ export default function Ranking() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, borderRadius: 18, backgroundColor: SURFACE, borderWidth: 1, borderColor: SURFACE_2, minHeight: 76 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, borderRadius: 12, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, minHeight: 76 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   track: { height: 8, borderRadius: 4, backgroundColor: SURFACE_2, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
-  input: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: '#2C3846', backgroundColor: SURFACE_2, color: TEXT, paddingHorizontal: 14, fontSize: 20, fontWeight: '900', letterSpacing: 4 },
+  input: { minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: '#C4BFAE', backgroundColor: SURFACE, color: TEXT, paddingHorizontal: 14, fontSize: 20, fontWeight: '900', letterSpacing: 4 },
 });

@@ -14,7 +14,7 @@ import { StageOverlay, stageLabel, type StageProps } from './StageOverlay';
 /** 화면상 비행 시간. 실제 비행(약 0.4~0.6초)을 약 2배 슬로모로 보여준다. */
 const FLIGHT_MS = 1000;
 const ZONE_FADE_MS = 220;
-const SKY = '#04070C';
+const SKY = '#CFE3F2'; // 낮 경기 하늘
 
 const v3 = (p: { x: number; y: number; z: number }) => new THREE.Vector3(p.x, p.y, p.z);
 
@@ -37,10 +37,10 @@ export function PitchStage3D(props: StageProps & { onGlReady?: () => void }) {
         camera={{ fov: 44, near: 0.5, far: 900, position: [CAMERA.umpire.pos.x, CAMERA.umpire.pos.y, CAMERA.umpire.pos.z] }}>
         <color attach="background" args={[SKY]} />
         <fog attach="fog" args={[SKY, 160, 700]} />
-        <hemisphereLight args={['#B9CCE4', '#21160C', 0.75]} />
-        <ambientLight intensity={0.25} />
-        <directionalLight position={[18, 60, 28]} intensity={2.1} />
-        <directionalLight position={[-30, 40, -60]} intensity={0.6} color="#9FB7FF" />
+        <hemisphereLight args={['#FFFFFF', '#8E9A7C', 1.0]} />
+        <ambientLight intensity={0.35} />
+        <directionalLight position={[18, 60, 28]} intensity={1.9} color="#FFF3DA" />
+        <directionalLight position={[-30, 40, -60]} intensity={0.5} color="#D6E4FF" />
         <Ballpark accent={th.accent} />
         <group position={[-2.95, 0, 0.8]}>
           <BatterFigure heightCm={pitch.batterHeightCm} jersey="#E9EDF1" pants="#CBD3DC" helmet={th.accent} />
@@ -73,7 +73,7 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
   // ── 궤적선 ──
   const trail = useMemo(() => {
     const g = new THREE.BufferGeometry().setFromPoints(path.map(v3));
-    const m = new THREE.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.3 });
+    const m = new THREE.LineBasicMaterial({ color: '#1A2230', transparent: true, opacity: 0.35 });
     const tubeG = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path.map(v3)), 90, 0.035, 8, false);
     const tubeM = new THREE.MeshBasicMaterial({ color: verdictColor, transparent: true, opacity: 0, depthWrite: false });
     return { g, m, obj: new THREE.Line(g, m), tubeG, tubeM, tube: new THREE.Mesh(tubeG, tubeM) };
@@ -104,12 +104,12 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
     const mats = {
       fill: new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0, depthWrite: false }),
       front: new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),
-      edge: new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0 }),
-      grid: new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0 }),
+      edge: new THREE.LineBasicMaterial({ color: '#1A2230', transparent: true, opacity: 0 }),
+      grid: new THREE.LineBasicMaterial({ color: '#1A2230', transparent: true, opacity: 0 }),
       margin: new THREE.LineBasicMaterial({ color: verdictColor, transparent: true, opacity: 0 }),
       ring: new THREE.MeshBasicMaterial({ color: verdictColor, transparent: true, opacity: 0, side: THREE.DoubleSide }),
     };
-    const base = { fill: 0.1, front: 0.16, edge: 1, grid: 0.35, margin: 1, ring: 0.95 };
+    const base = { fill: 0.16, front: 0.26, edge: 1, grid: 0.4, margin: 1, ring: 0.95 };
     return {
       center, w, h, boxGeom, edges, gridGeom, marginGeom, mats, base,
       edgeObj: new THREE.LineSegments(edges, mats.edge),
@@ -168,8 +168,8 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
     // 궤적선: 비행 중엔 공 뒤로 그려지고, 공개 시 판정 색 전체 경로
     const reveal = mode === 'reveal';
     trail.g.setDrawRange(0, Math.max(2, Math.ceil(u * path.length)));
-    trail.m.color.set(reveal ? verdictColor : '#FFFFFF');
-    trail.m.opacity = reveal ? 0.9 : 0.28;
+    trail.m.color.set(reveal ? verdictColor : '#1A2230');
+    trail.m.opacity = reveal ? 0.9 : 0.35;
 
     // 존 페이드
     const target = reveal ? 1 : 0;
@@ -197,7 +197,7 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
   const R = BALL_RADIUS_FT;
   return (
     <group>
-      <PitcherFigure releaseX={pitch.releaseX} releaseZ={pitch.releaseZ} progress={progress} jersey="#8E9BAB" pants="#A9B4C0" cap="#1B2533" />
+      <PitcherFigure releaseX={pitch.releaseX} releaseZ={pitch.releaseZ} progress={progress} jersey="#DCE2EA" pants="#C9D1DB" cap="#1B2533" />
       <primitive object={trail.obj} />
       <primitive object={trail.tube} />
       <group visible>
@@ -230,7 +230,7 @@ function PitchScene({ pitch, mode, flightKey, skipFlight, onFlightEnd, accent, r
         ))}
         <mesh ref={glow}>
           <sphereGeometry args={[R * 2.4, 16, 12]} />
-          <meshBasicMaterial color="#FFFFFF" transparent opacity={0.18} depthWrite={false} />
+          <meshBasicMaterial color="#1A2230" transparent opacity={0.12} depthWrite={false} />
         </mesh>
       </group>
     </group>
@@ -242,5 +242,5 @@ function approach(cur: number, target: number, step: number) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, borderRadius: 24, overflow: 'hidden', minHeight: 260, backgroundColor: SKY },
+  wrap: { flex: 1, borderRadius: 16, overflow: 'hidden', minHeight: 260, backgroundColor: SKY },
 });

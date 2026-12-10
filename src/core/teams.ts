@@ -1,4 +1,4 @@
-import { contrast, ensureContrastOnDark, onColor } from './color';
+import { contrast, ensureContrastOnLight, onColor } from './color';
 
 /**
  * KBO 10개 구단. 컬러는 공개된 대표 색을 참고한 근사값(가정 A3) — 출시 전 구단 가이드/KBOP 라이선스 확인 후 교체.
@@ -24,31 +24,34 @@ export const TEAMS: TeamDef[] = [
   { id: 'kiwoom', name: '키움 히어로즈', short: '키움', brand: '#570514' },
 ];
 
-export const NEUTRAL_BRAND = '#F2B705'; // 전광판 앰버: 구단 선택 전 기본색
+export const NEUTRAL_BRAND = '#1F6B47'; // 잔디 그린: 구단 선택 전 기본색
 
-export const BG = '#0B0F14';
-export const SURFACE = '#141B24';
-export const SURFACE_2 = '#1C2530';
-export const TEXT = '#F4F6F8';
-export const TEXT_MUTED = '#A9B4C0';
-export const OK = '#3DDC84';
-export const BAD = '#FF6B6B';
+/** 밝은 '스코어북' 톤: 따뜻한 종이색 배경 + 흰 카드 + 잉크색 글자. */
+export const BG = '#F3F1EA';
+export const SURFACE = '#FFFFFF';
+export const SURFACE_2 = '#E9E6DB';
+/** 카드·입력창 테두리 */
+export const LINE = '#D8D4C6';
+export const TEXT = '#1A2230';
+export const TEXT_MUTED = '#566170';
+export const OK = '#126B2E';
+export const BAD = '#B22818';
 
 export interface TeamTheme {
   id: string | null;
   name: string;
   short: string;
   brand: string;
-  /** 다크 배경(BG·SURFACE 모두)에서 글자/선으로 쓰는 색. 대비 4.5:1 이상 */
+  /** 밝은 배경(BG·SURFACE·SURFACE_2 모두)에서 글자/선/채움으로 쓰는 색. 대비 4.5:1 이상 */
   accent: string;
   /** accent 채움 위의 글자색 (대비 4.5:1 이상) */
   onAccent: string;
 }
 
 export function themeFor(brand: string, base: Pick<TeamDef, 'id' | 'name' | 'short'> | null): TeamTheme {
-  // BG와 SURFACE_2 중 더 어두운 쪽이 아닌, 밝은 쪽 기준으로 보정해 두 배경 모두 통과시킨다.
-  let accent = ensureContrastOnDark(brand, SURFACE_2, 4.5);
-  if (contrast(accent, BG) < 4.5) accent = ensureContrastOnDark(accent, BG, 4.5);
+  // 가장 어두운 배경(SURFACE_2)에서 통과하면 BG·SURFACE에서도 통과한다. 그래도 한 번 더 확인.
+  let accent = ensureContrastOnLight(brand, SURFACE_2, 4.5);
+  if (contrast(accent, BG) < 4.5) accent = ensureContrastOnLight(accent, BG, 4.5);
   return {
     id: base?.id ?? null,
     name: base?.name ?? '스트존',
