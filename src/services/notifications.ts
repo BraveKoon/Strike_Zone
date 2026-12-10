@@ -1,4 +1,4 @@
-import * as Notifications from 'expo-notifications';
+import type * as NotificationsType from 'expo-notifications';
 import { Platform } from 'react-native';
 import { addDays, dayKeyToMs, kstDayKey } from '../core/dates';
 import { DAILY_PUSH, dailyCopy, planStreakRisk } from '../core/notificationPlan';
@@ -14,17 +14,37 @@ const CHANNEL = 'strzone-daily';
 const DAYS_AHEAD = 7;
 const CONTROVERSIES_PER_DAY = 3;
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-  }),
-});
+/**
+ * 네이티브 모듈은 **처음 쓸 때** 불러온다. import 시점에 초기화가 실패하면 Metro가 오류를 삼켜
+ * 이 파일을 import한 화면 전체가 `undefined`가 되어 앱이 시작하지 못한다.
+ * 실패하면 알림 기능만 조용히 꺼진다.
+ */
+type NotificationsModule = typeof NotificationsType;
+let cached: NotificationsModule | null | undefined;
+function loadNotifications(): NotificationsModule | null {
+  if (cached !== undefined) return cached;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const n = require('expo-notifications') as NotificationsModule;
+    n.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: false,
+        shouldSetBadge: false,
+      }),
+    });
+    cached = n;
+  } catch {
+    cached = null;
+  }
+  return cached;
+}
 
 export async function requestPermission(): Promise<boolean> {
   try {
+    const Notifications = loadNotifications();
+    if (!Notifications) return false;
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CHANNEL, {
         name: '오늘의 판정 알림',
@@ -42,7 +62,7 @@ export async function requestPermission(): Promise<boolean> {
 
 export async function cancelAll() {
   try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    await loadNotifications()?.cancelAllScheduledNotificationsAsync();
   } catch {}
 }
 
@@ -51,6 +71,8 @@ export async function syncNotifications(opts: { enabled: boolean; streak: Streak
   try {
     await cancelAll();
     if (!opts.enabled) return;
+    const Notifications = loadNotifications();
+    if (!Notifications) return;
     const today = kstDayKey(now);
     for (let i = 0; i < DAYS_AHEAD; i++) {
       const day = addDays(today, i);

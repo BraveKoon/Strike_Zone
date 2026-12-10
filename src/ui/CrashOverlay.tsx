@@ -1,8 +1,8 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storage as AsyncStorage } from '../services/storage';
 import Constants from 'expo-constants';
 import { Component, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
-import { dismissCrash, getCrash, loadPreviousCrash, reportCrash, subscribeCrash } from '../services/crashReporter';
+import { dismissCrash, getCrash, getLaterCrashes, loadPreviousCrash, reportCrash, subscribeCrash } from '../services/crashReporter';
 
 const BG = '#0B0F14';
 const TEXT = '#F4F6F8';
@@ -33,19 +33,16 @@ export function RenderCrashProbe() {
 
 export function CrashOverlay() {
   const crash = useSyncExternalStore(subscribeCrash, getCrash, getCrash);
+  const later = useSyncExternalStore(subscribeCrash, getLaterCrashes, getLaterCrashes);
   useEffect(() => {
     loadPreviousCrash();
   }, []);
   if (!crash) return null;
 
   const version = Constants.expoConfig?.version ?? '?';
-  const report = [
-    `스트존 ${version} / ${Platform.OS} ${String(Platform.Version)}`,
-    `${crash.where}${crash.fatal ? ' (fatal)' : ''} · ${new Date(crash.at).toISOString()}`,
-    `${crash.name}: ${crash.message}`,
-    '',
-    crash.stack,
-  ].join('\n');
+  const fmt = (c: typeof crash, i: number) =>
+    [`[${i + 1}] ${c.where}${c.fatal ? ' (fatal)' : ''} · ${new Date(c.at).toISOString()}`, `${c.name}: ${c.message}`, '', c.stack].join('\n');
+  const report = [`스트존 ${version} / ${Platform.OS} ${String(Platform.Version)}`, ...[crash, ...later].map(fmt)].join('\n\n');
 
   return (
     <View style={styles.wrap} accessibilityViewIsModal>
@@ -62,6 +59,16 @@ export function CrashOverlay() {
         <Text selectable style={styles.stack}>
           {crash.stack}
         </Text>
+        {later.map((c, i) => (
+          <View key={i} style={{ marginTop: 14 }}>
+            <Text selectable style={styles.later}>
+              이어서 난 오류 {i + 2}: {c.name}: {c.message}
+            </Text>
+            <Text selectable style={styles.stack}>
+              {c.stack.split('\n').slice(0, 6).join('\n')}
+            </Text>
+          </View>
+        ))}
       </ScrollView>
       <View style={styles.row}>
         <Btn label="오류 내용 보내기" primary onPress={() => Share.share({ message: report }).catch(() => {})} />
@@ -98,6 +105,7 @@ const styles = StyleSheet.create({
   sub: { color: MUTED, fontSize: 14, fontWeight: '600' },
   box: { flex: 1, backgroundColor: '#141B24', borderRadius: 14, borderWidth: 1, borderColor: '#1C2530' },
   msg: { color: '#FF6B6B', fontSize: 15, fontWeight: '800' },
+  later: { color: '#FFB86B', fontSize: 13, fontWeight: '800' },
   stack: { color: MUTED, fontSize: 11, marginTop: 10, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }) },
   row: { flexDirection: 'row', gap: 10 },
   btn: { flex: 1, minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1C2530', borderWidth: 1, borderColor: '#2C3846', paddingHorizontal: 12 },
