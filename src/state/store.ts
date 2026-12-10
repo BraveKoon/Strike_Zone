@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storage as AsyncStorage } from '../services/storage';
 import { useSyncExternalStore } from 'react';
 import { kstWeekKey } from '../core/dates';
 import { EMPTY_STREAK, recordPlay, type StreakState } from '../core/streak';
