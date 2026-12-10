@@ -61,7 +61,7 @@ function RootLayoutInner() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: BG }, animation: 'fade', animationDuration: 200 }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="play" options={{ gestureEnabled: false, animation: 'slide_from_bottom', animationDuration: 250 }} />

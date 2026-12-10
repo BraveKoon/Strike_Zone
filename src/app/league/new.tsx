@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SURFACE_2, TEXT, TEXT_MUTED, teamName } from '../../core/teams';
+import { SURFACE, TEXT, TEXT_MUTED, teamName } from '../../core/teams';
 import { newLeagueCode } from '../../services/api';
 import { track } from '../../services/analytics';
 import { actions, useStore } from '../../state/store';
@@ -41,5 +41,5 @@ export default function NewLeague() {
   );
 }
 const styles = StyleSheet.create({
-  input: { minHeight: 56, borderRadius: 14, borderWidth: 1, borderColor: '#2C3846', backgroundColor: SURFACE_2, color: TEXT, paddingHorizontal: 14, fontSize: 18, fontWeight: '700' },
+  input: { minHeight: 56, borderRadius: 12, borderWidth: 1, borderColor: '#C4BFAE', backgroundColor: SURFACE, color: TEXT, paddingHorizontal: 14, fontSize: 18, fontWeight: '700' },
 });

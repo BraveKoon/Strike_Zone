@@ -1,5 +1,5 @@
 import { nearestPointOnRect } from './zone';
-import { BAD, BG, OK, SURFACE, SURFACE_2, TEXT, TEXT_MUTED, type TeamTheme } from './teams';
+import { BAD, BG, LINE, OK, SURFACE, SURFACE_2, TEXT, TEXT_MUTED, type TeamTheme } from './teams';
 import { samplePath } from './pitchGen';
 import type { Call, Pitch, ZoneRect } from './types';
 
@@ -76,10 +76,7 @@ export function toDot(p: Pitch, zone: ZoneRect, correct: boolean): CardPitchDot 
 function head(w: number, h: number, theme: TeamTheme, font: string): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${font}">` +
-    `<defs><pattern id="led" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1.6" fill="#FFFFFF" fill-opacity="0.055"/></pattern>` +
-    `<linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${theme.accent}" stop-opacity="0.22"/><stop offset="1" stop-color="${theme.accent}" stop-opacity="0"/></linearGradient></defs>` +
-    `<rect width="${w}" height="${h}" fill="${BG}"/><rect width="${w}" height="${h}" fill="url(#led)"/>` +
-    `<rect width="${w}" height="${Math.round(h * 0.34)}" fill="url(#glow)"/>` +
+    `<rect width="${w}" height="${h}" fill="${BG}"/>` +
     `<rect width="${w}" height="16" fill="${theme.accent}"/>`
   );
 }
@@ -97,9 +94,9 @@ const t = (
 
 function tile(x: number, y: number, w: number, h: number, label: string, value: string, accent: string): string {
   return (
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="${SURFACE}" stroke="${SURFACE_2}" stroke-width="3"/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="${SURFACE}" stroke="${LINE}" stroke-width="3"/>` +
     t(x + w / 2, y + 56, 30, TEXT_MUTED, label, { a: 'middle', w: 600 }) +
-    t(x + w / 2, y + h - 40, 74, accent, value, { a: 'middle', w: 900 })
+    t(x + w / 2, y + h - 40, 74, accent, value, { a: 'middle', w: 800 })
   );
 }
 
@@ -110,7 +107,7 @@ function dotsZone(x: number, y: number, w: number, h: number, dots: CardPitchDot
   const zw = w / (1 + 2 * pad);
   const zy = y + h * (pad / (1 + 2 * pad));
   const zh = h / (1 + 2 * pad);
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="32" fill="${SURFACE}"/>`;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="${SURFACE}" stroke="${LINE}" stroke-width="3"/>`;
   s += `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" fill="none" stroke="${theme.accent}" stroke-width="6" rx="4"/>`;
   for (let i = 1; i <= 2; i++) {
     s += `<line x1="${zx + (zw * i) / 3}" y1="${zy}" x2="${zx + (zw * i) / 3}" y2="${zy + zh}" stroke="${theme.accent}" stroke-opacity="0.28" stroke-width="2"/>`;
@@ -125,7 +122,7 @@ function dotsZone(x: number, y: number, w: number, h: number, dots: CardPitchDot
     s += d.correct
       ? `<circle cx="${px}" cy="${py}" r="${r}" fill="${col}"/>`
       : `<circle cx="${px}" cy="${py}" r="${r}" fill="none" stroke="${col}" stroke-width="6"/>`;
-    s += t(px, py + r * 0.36, r * 1.05, d.correct ? '#04140A' : col, String(i + 1), { a: 'middle', w: 900 });
+    s += t(px, py + r * 0.36, r * 1.05, d.correct ? '#FFFFFF' : col, String(i + 1), { a: 'middle', w: 800 });
   });
   return s;
 }
@@ -137,13 +134,13 @@ export function buildRoundCardSvg(m: RoundCardModel, format: CardFormat, o: SvgO
   let s = head(w, h, T, font);
   const story = format === 'story';
 
-  s += t(64, 112, 44, T.accent, 'STRZONE · 스트존', { w: 900, ls: 2 });
+  s += t(64, 112, 44, T.accent, '스트존', { w: 800 });
   s += t(w - 64, 112, 34, TEXT_MUTED, `주간 시즌 ${m.weekLabel}`, { a: 'end', w: 600 });
   s += t(64, story ? 210 : 188, 52, TEXT, `${m.nickname} · ${T.name}`, { w: 800 });
 
   if (story) {
-    s += t(w / 2, 640, 520, TEXT, String(m.accuracyPct), { a: 'middle', w: 900 });
-    s += t(w / 2 + 380, 640, 150, T.accent, '%', { a: 'middle', w: 900 });
+    s += t(w / 2, 640, 520, TEXT, String(m.accuracyPct), { a: 'middle', w: 800 });
+    s += t(w / 2 + 380, 640, 150, T.accent, '%', { a: 'middle', w: 800 });
     s += t(w / 2, 730, 54, TEXT_MUTED, `이번 판 정확도 · ${m.total}구 중 ${m.correct}구 적중`, { a: 'middle', w: 600 });
     s += dotsZone(w / 2 - 260, 800, 520, 520, m.dots, T);
     const tw = 300;
@@ -153,11 +150,11 @@ export function buildRoundCardSvg(m: RoundCardModel, format: CardFormat, o: SvgO
     s += tile(x0 + tw + gap, 1380, tw, 200, '구단 순위', m.teamRank ? `${m.teamRank}위` : '-', T.accent);
     s += tile(x0 + (tw + gap) * 2, 1380, tw, 200, '구단 기여도', m.contribution == null ? '-' : `${m.contribution >= 0 ? '+' : ''}${m.contribution.toFixed(1)}`, T.accent);
     s += `<rect x="64" y="1660" width="${w - 128}" height="130" rx="65" fill="${T.accent}"/>`;
-    s += t(w / 2, 1744, 48, T.onAccent, m.inviteText, { a: 'middle', w: 900 });
+    s += t(w / 2, 1744, 48, T.onAccent, m.inviteText, { a: 'middle', w: 800 });
     if (m.simulated) s += t(w / 2, 1860, 28, TEXT_MUTED, '시뮬레이션 투구 기반 · 실제 경기 영상/기록 아님', { a: 'middle', w: 500 });
   } else {
-    s += t(64, 560, 340, TEXT, String(m.accuracyPct), { w: 900 });
-    s += t(64 + (String(m.accuracyPct).length * 205), 560, 110, T.accent, '%', { w: 900 });
+    s += t(64, 560, 340, TEXT, String(m.accuracyPct), { w: 800 });
+    s += t(64 + (String(m.accuracyPct).length * 205), 560, 110, T.accent, '%', { w: 800 });
     s += t(64, 630, 40, TEXT_MUTED, `${m.total}구 중 ${m.correct}구 적중`, { w: 600 });
     s += dotsZone(w - 64 - 420, 250, 420, 420, m.dots, T);
     const gap = 36;
@@ -166,7 +163,7 @@ export function buildRoundCardSvg(m: RoundCardModel, format: CardFormat, o: SvgO
     s += tile(64 + tw + gap, 720, tw, 170, '구단 순위', m.teamRank ? `${m.teamRank}위` : '-', T.accent);
     s += tile(64 + (tw + gap) * 2, 720, tw, 170, '기여도', m.contribution == null ? '-' : `${m.contribution >= 0 ? '+' : ''}${m.contribution.toFixed(1)}`, T.accent);
     s += `<rect x="64" y="940" width="${w - 128}" height="96" rx="48" fill="${T.accent}"/>`;
-    s += t(w / 2, 1004, 40, T.onAccent, m.inviteText, { a: 'middle', w: 900 });
+    s += t(w / 2, 1004, 40, T.onAccent, m.inviteText, { a: 'middle', w: 800 });
     if (m.simulated) s += t(w / 2, 1066, 24, TEXT_MUTED, '시뮬레이션 투구 기반', { a: 'middle', w: 500 });
   }
   return s + '</svg>';
@@ -189,11 +186,11 @@ export function zoneStage(
   const by = box.y + (box.h - sh) / 2;
   const mx = (x: number) => box.x + box.w / 2 + x * s;
   const mz = (z: number) => by + (zHi - z) * s;
-  let out = `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="36" fill="${SURFACE}"/>`;
+  let out = `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="28" fill="${SURFACE}" stroke="${LINE}" stroke-width="3"/>`;
   // 홈플레이트(오각형)
   const py = mz(zLo + 3);
   const pw = 8.5 * s;
-  out += `<path d="M ${mx(-8.5)} ${py - 14} L ${mx(8.5)} ${py - 14} L ${mx(8.5)} ${py} L ${mx(0)} ${py + 20} L ${mx(-8.5)} ${py} Z" fill="#fff" fill-opacity="0.16"/>`;
+  out += `<path d="M ${mx(-8.5)} ${py - 14} L ${mx(8.5)} ${py - 14} L ${mx(8.5)} ${py} L ${mx(0)} ${py + 20} L ${mx(-8.5)} ${py} Z" fill="${TEXT}" fill-opacity="0.12"/>`;
   void pw;
   const zx = mx(zone.left);
   const zy = mz(zone.top);
@@ -217,7 +214,7 @@ export function zoneStage(
     out += `<line x1="${bx}" y1="${bz}" x2="${ex}" y2="${ez}" stroke="${verdictColor}" stroke-width="5" stroke-dasharray="12 10"/>`;
   }
   if (prog.ball > 0) {
-    out += `<circle cx="${bx}" cy="${bz}" r="${br * prog.ball}" fill="#F4F6F8"/><circle cx="${bx}" cy="${bz}" r="${br * prog.ball}" fill="none" stroke="${verdictColor}" stroke-width="6"/>`;
+    out += `<circle cx="${bx}" cy="${bz}" r="${br * prog.ball}" fill="#FFFFFF"/><circle cx="${bx}" cy="${bz}" r="${br * prog.ball}" fill="none" stroke="${verdictColor}" stroke-width="6"/>`;
   }
   return { svg: out, mx, mz, s };
 }
@@ -230,7 +227,7 @@ export function buildControversyCardSvg(m: ControversyCardModel, format: CardFor
   let s = head(w, h, T, font);
   const verdictColor = m.absCall === 'strike' ? OK : BAD;
 
-  s += t(64, 112, 44, T.accent, 'STRZONE · 오늘의 논란 판정', { w: 900, ls: 1 });
+  s += t(64, 112, 44, T.accent, '스트존 · 오늘의 논란 판정', { w: 800 });
   s += t(w - 64, 112, 34, TEXT_MUTED, m.dayLabel, { a: 'end', w: 600 });
   s += t(64, story ? 200 : 180, 44, TEXT_MUTED, m.situation, { w: 600 });
 
@@ -240,7 +237,7 @@ export function buildControversyCardSvg(m: ControversyCardModel, format: CardFor
   const vx = story ? w / 2 : 800;
   const vy = story ? 1120 : 330;
   s += t(vx, vy - (story ? 0 : 40), story ? 40 : 34, TEXT_MUTED, 'ABS 판정', { a: 'middle', w: 600 });
-  s += t(vx, vy + (story ? 230 : 90), story ? 190 : 110, verdictColor, callKo(m.absCall), { a: 'middle', w: 900 });
+  s += t(vx, vy + (story ? 230 : 90), story ? 190 : 110, verdictColor, callKo(m.absCall), { a: 'middle', w: 800 });
   s += t(vx, vy + (story ? 300 : 150), story ? 42 : 30, TEXT_MUTED, m.marginText, { a: 'middle', w: 600 });
 
   const by = story ? 1530 : 840;
@@ -253,7 +250,7 @@ export function buildControversyCardSvg(m: ControversyCardModel, format: CardFor
   }
   const fy = story ? 1730 : 960;
   s += `<rect x="64" y="${fy}" width="${w - 128}" height="${story ? 110 : 90}" rx="${story ? 55 : 45}" fill="${T.accent}"/>`;
-  s += t(w / 2, fy + (story ? 70 : 58), story ? 46 : 36, T.onAccent, m.inviteText, { a: 'middle', w: 900 });
+  s += t(w / 2, fy + (story ? 70 : 58), story ? 46 : 36, T.onAccent, m.inviteText, { a: 'middle', w: 800 });
   if (m.simulated) s += t(w / 2, story ? 1886 : 1060, 26, TEXT_MUTED, '시뮬레이션 투구·투표 기반 · 실제 경기 영상/기록 아님', { a: 'middle', w: 500 });
   return s + '</svg>';
 }
@@ -263,7 +260,7 @@ export function voteBar(x: number, y: number, w: number, h: number, strikePct: n
   return (
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${SURFACE_2}"/>` +
     `<rect x="${x}" y="${y}" width="${sw}" height="${h}" rx="${h / 2}" fill="${OK}"/>` +
-    t(x + 28, y + h / 2 + fs * 0.36, fs, '#04140A', `스트라이크 ${Math.round(strikePct)}%`, { w: 900 }) +
+    t(x + 28, y + h / 2 + fs * 0.36, fs, '#FFFFFF', `스트라이크 ${Math.round(strikePct)}%`, { w: 800 }) +
     t(x + w - 28, y + h / 2 + fs * 0.36, fs, TEXT, `볼 ${100 - Math.round(strikePct)}%`, { a: 'end', w: 800 }) +
     t(x + w / 2, y - 18, fs * 0.8, TEXT_MUTED, '팬 투표', { a: 'middle', w: 600 })
   );
@@ -285,7 +282,7 @@ export function buildControversyClipFrame(m: ControversyCardModel, p: number, o:
   const bars = ease(cl(0.78, 0.96));
 
   let s = head(w, h, T, font);
-  s += t(64, 112, 44, T.accent, 'STRZONE · 오늘의 논란 판정', { w: 900, ls: 1 });
+  s += t(64, 112, 44, T.accent, '스트존 · 오늘의 논란 판정', { w: 800 });
   s += t(w - 64, 112, 34, TEXT_MUTED, m.dayLabel, { a: 'end', w: 600 });
   s += t(64, 200, 44, TEXT_MUTED, m.situation, { w: 600 });
 
@@ -304,24 +301,24 @@ export function buildControversyClipFrame(m: ControversyCardModel, p: number, o:
   const bx = flight >= 1 ? bxEnd : sx + (bxEnd - sx) * cur.t + (m.pitch.bowX * stage.s * Math.sin(Math.PI * cur.t)) * 0.6;
   const bz = flight >= 1 ? bzEnd : sy + (bzEnd - sy) * cur.t - (m.pitch.bowZ * stage.s * Math.sin(Math.PI * cur.t)) * 0.6;
   const r = 1.45 * stage.s * (flight >= 1 ? 1 : cur.scale);
-  const ringCol = marginIn > 0 ? verdictColor : '#F4F6F8';
-  s += `<circle cx="${bx}" cy="${bz}" r="${r}" fill="#F4F6F8" stroke="${ringCol}" stroke-width="6"/>`;
+  const ringCol = marginIn > 0 ? verdictColor : TEXT;
+  s += `<circle cx="${bx}" cy="${bz}" r="${r}" fill="#FFFFFF" stroke="${ringCol}" stroke-width="6"/>`;
 
   if (p < 0.5) {
     const pulse = 0.65 + 0.35 * Math.abs(Math.sin(p * 18));
-    s += t(w / 2, 1190, 120, TEXT, '스트라이크? 볼?', { a: 'middle', w: 900, op: pulse });
+    s += t(w / 2, 1190, 120, TEXT, '스트라이크? 볼?', { a: 'middle', w: 800, op: pulse });
     s += t(w / 2, 1280, 44, TEXT_MUTED, '지금 판정해보세요', { a: 'middle', w: 600 });
   }
   if (stamp > 0) {
     const sc = 1.5 - 0.5 * ease(stamp);
     s += `<g transform="translate(${w / 2} 1300) scale(${sc}) translate(${-w / 2} -1300)" opacity="${ease(stamp)}">` +
       t(w / 2, 1120, 40, TEXT_MUTED, 'ABS 판정', { a: 'middle', w: 600 }) +
-      t(w / 2, 1350, 190, verdictColor, callKo(m.absCall), { a: 'middle', w: 900 }) +
+      t(w / 2, 1350, 190, verdictColor, callKo(m.absCall), { a: 'middle', w: 800 }) +
       t(w / 2, 1420, 42, TEXT_MUTED, m.marginText, { a: 'middle', w: 600 }) + '</g>';
   }
   if (bars > 0) s += voteBar(64, 1530, w - 128, 70, m.strikeSharePct, 40, bars);
   s += `<rect x="64" y="1730" width="${w - 128}" height="110" rx="55" fill="${T.accent}"/>`;
-  s += t(w / 2, 1800, 46, T.onAccent, m.inviteText, { a: 'middle', w: 900 });
+  s += t(w / 2, 1800, 46, T.onAccent, m.inviteText, { a: 'middle', w: 800 });
   if (m.simulated) s += t(w / 2, 1886, 26, TEXT_MUTED, '시뮬레이션 투구·투표 기반 · 실제 경기 영상/기록 아님', { a: 'middle', w: 500 });
   return s + '</svg>';
 }

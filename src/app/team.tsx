@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SURFACE, SURFACE_2, TEAMS, teamTheme } from '../core/teams';
+import { LINE, SURFACE, TEAMS, teamTheme } from '../core/teams';
 import { haptic } from '../services/haptics';
 import { track } from '../services/analytics';
 import { actions, useStore } from '../state/store';
@@ -33,10 +33,10 @@ export default function TeamPick() {
                   track('team_select', { team: t.id });
                   router.back();
                 }}
-                style={[styles.cell, { borderColor: sel ? th.accent : SURFACE_2, borderWidth: sel ? 3 : 1 }]}>
+                style={[styles.cell, { borderColor: sel ? th.accent : LINE, borderWidth: sel ? 2 : 1 }]}>
                 <View style={[styles.swatch, { backgroundColor: th.accent }]} />
                 <T size={16} weight="900">{t.name}</T>
-                {sel ? <T size={12} weight="900" color={th.accent}>선택됨 ✓</T> : null}
+                {sel ? <T size={12} weight="900" color={th.accent}>선택됨</T> : null}
               </Pressable>
             );
           })}
@@ -48,6 +48,6 @@ export default function TeamPick() {
 }
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cell: { width: '48%', minHeight: 96, borderRadius: 18, backgroundColor: SURFACE, padding: 14, gap: 6, justifyContent: 'center' },
-  swatch: { width: 36, height: 8, borderRadius: 4 },
+  cell: { width: '48%', minHeight: 96, borderRadius: 12, backgroundColor: SURFACE, padding: 14, gap: 6, justifyContent: 'center' },
+  swatch: { width: 36, height: 6, borderRadius: 3 },
 });

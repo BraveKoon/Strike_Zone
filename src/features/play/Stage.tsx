@@ -85,10 +85,10 @@ export function Stage(props: StageProps) {
     };
   }, [canTry3d]);
 
-  if (!hydrated || (enabled && ready === 'pending')) return <View style={{ flex: 1, borderRadius: 24, minHeight: 260, backgroundColor: '#04070C' }} />;
+  if (!hydrated || (enabled && ready === 'pending')) return <View style={{ flex: 1, borderRadius: 16, minHeight: 260, backgroundColor: '#CFE3F2' }} />;
   const Stage3D = canTry3d ? stage3d : null;
   if (!Stage3D) return <PitchStage {...props} />;
-  if (!armed) return <View style={{ flex: 1, borderRadius: 24, minHeight: 260, backgroundColor: '#04070C' }} />;
+  if (!armed) return <View style={{ flex: 1, borderRadius: 16, minHeight: 260, backgroundColor: '#CFE3F2' }} />;
   return (
     <GLBoundary fallback={<PitchStage {...props} />}>
       <Stage3D {...props} onGlReady={actions.clearGl3dProbe} />

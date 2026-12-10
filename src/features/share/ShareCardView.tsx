@@ -14,7 +14,7 @@ export const ShareCardView = forwardRef<ComponentRef<typeof View>, { model: Card
   const { w, h } = CARD_SIZE[format];
   const xml = useMemo(() => buildCardSvg(model, format), [model, format]);
   return (
-    <View ref={ref} collapsable={false} style={{ width, height: (width * h) / w, borderRadius: 16, overflow: 'hidden', backgroundColor: '#0B0F14' }}>
+    <View ref={ref} collapsable={false} style={{ width, height: (width * h) / w, borderRadius: 16, overflow: 'hidden', backgroundColor: '#F3F1EA' }}>
       <SvgXml xml={xml} width="100%" height="100%" />
     </View>
   );

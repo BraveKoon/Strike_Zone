@@ -4,7 +4,7 @@ import { AccessibilityInfo, Alert, Animated, Easing, Pressable, StyleSheet, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { buildQuickRound } from '../core/pitchGen';
 import { scorePitch, TIME_LIMIT_MS } from '../core/scoring';
-import { BAD, OK, SURFACE_2 } from '../core/teams';
+import { BAD, LINE, OK, SURFACE_2 } from '../core/teams';
 import type { Call } from '../core/types';
 import { judge } from '../core/zone';
 import { Stage } from '../features/play/Stage';
@@ -122,7 +122,7 @@ export default function Play() {
             const r = results[i];
             return (
               <View key={i} style={[styles.dot, i === idx && { borderColor: th.accent }, r && { backgroundColor: r.correct ? OK : 'transparent', borderColor: r.correct ? OK : BAD }]}>
-                {r ? <T size={12} weight="900" color={r.correct ? '#04140A' : BAD}>{r.correct ? '✓' : '✕'}</T> : <Muted size={12} weight="800">{i + 1}</Muted>}
+                {r ? <T size={12} weight="900" color={r.correct ? '#FFFFFF' : BAD}>{r.correct ? '✓' : '✕'}</T> : <Muted size={12} weight="800">{i + 1}</Muted>}
               </View>
             );
           })}
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   close: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: SURFACE_2 },
   dots: { flexDirection: 'row', gap: 8 },
-  dot: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: '#2C3846', alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: LINE, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', gap: 12 },
   timerTrack: { height: 6, borderRadius: 3, backgroundColor: SURFACE_2, overflow: 'hidden' },
   timerFill: { height: 6, width: '100%', transformOrigin: 'left' },

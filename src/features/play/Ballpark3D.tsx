@@ -6,12 +6,12 @@ import { MOUND_Z } from '../../core/trajectory3d';
  * 3D 구장. 좌표계는 trajectory3d와 같다(홈플레이트 앞면 z=0, 투수 쪽이 −z, 1루 쪽이 +x).
  * 층(y)을 미세하게 띄워 겹침(z-fighting)을 피한다: 잔디 < 줄무늬 < 내야 흙 < 내야 잔디 < 베이스라인 < 홈 흙.
  */
-const GRASS = '#0D3A20';
-const GRASS_LIGHT = '#124627';
-const GRASS_INFIELD = '#0F4226';
-const DIRT = '#5B3C22';
-const DIRT_DARK = '#4A311C';
-const LINE = '#E8ECEF';
+const GRASS = '#3E8E4A';
+const GRASS_LIGHT = '#48A055';
+const GRASS_INFIELD = '#43984F';
+const DIRT = '#C28A5C';
+const DIRT_DARK = '#A8744A';
+const LINE = '#FFFFFF';
 const FT_90 = 90;
 const D = FT_90 / Math.SQRT2; // 홈→1루 방향 성분(63.64ft)
 
@@ -61,7 +61,7 @@ export function Ballpark({ accent }: { accent: string }) {
     const col = new Float32Array(n * 3);
     let seed = 12345;
     const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-    const palette = ['#FFD9A0', '#9FB7FF', '#FFFFFF', '#FF8A8A', '#8AE3FF'].map((c) => new THREE.Color(c));
+    const palette = ['#E0A93B', '#5F82BE', '#F1EEE6', '#C65A50', '#4F9DB3', '#8A6FB0'].map((c) => new THREE.Color(c));
     for (let i = 0; i < n; i++) {
       const tier = i % 2;
       pos[i * 3] = (rnd() - 0.5) * 1000;
@@ -166,7 +166,7 @@ export function Ballpark({ accent }: { accent: string }) {
       </mesh>
       <mesh position={[0, 14, -390]}>
         <boxGeometry args={[1100, 28, 2]} />
-        <meshStandardMaterial color="#0A1018" roughness={0.9} />
+        <meshStandardMaterial color="#2E6B52" roughness={0.9} />
       </mesh>
       <mesh position={[0, 20, -388.9]}>
         <planeGeometry args={[1100, 3.2]} />
@@ -175,14 +175,14 @@ export function Ballpark({ accent }: { accent: string }) {
       {/* 관중석 */}
       <mesh position={[0, 30, -410]} rotation-x={-0.35}>
         <boxGeometry args={[1100, 36, 14]} />
-        <meshStandardMaterial color="#0C121B" roughness={1} />
+        <meshStandardMaterial color="#B7BFC6" roughness={1} />
       </mesh>
       <mesh position={[0, 52, -430]} rotation-x={-0.35}>
         <boxGeometry args={[1100, 36, 14]} />
-        <meshStandardMaterial color="#0A0F17" roughness={1} />
+        <meshStandardMaterial color="#A5AEB7" roughness={1} />
       </mesh>
       <points geometry={crowd}>
-        <pointsMaterial size={1.6} vertexColors sizeAttenuation fog={false} />
+        <pointsMaterial size={2.2} vertexColors sizeAttenuation fog={false} />
       </points>
     </group>
   );

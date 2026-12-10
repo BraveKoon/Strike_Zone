@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Line, Path, Rect, Circle } from 'react-native-svg';
 import { samplePath } from '../../core/pitchGen';
-import { BAD, OK, SURFACE } from '../../core/teams';
+import { BAD, OK, TEXT } from '../../core/teams';
 import { judge, nearestPointOnRect } from '../../core/zone';
 import { MOTION, useDur } from '../../ui/primitives';
 import { StageOverlay, stageLabel, type StageProps } from './StageOverlay';
@@ -77,15 +77,15 @@ export function PitchStage({ pitch, mode, userCall, flightKey, skipFlight, onFli
       {geo && box && ball ? (
         <>
           <Svg width={box.w} height={box.h} style={StyleSheet.absoluteFill}>
-            <Rect x={0} y={0} width={box.w} height={box.h} fill={SURFACE} rx={24} />
+            <Rect x={0} y={0} width={box.w} height={box.h} fill="#DDE9D8" rx={16} />
             {/* 타자 실루엣: 신장 단서(존 높이 추정용) */}
-            <Circle cx={geo.mx(-21)} cy={geo.mz(pitch.batterHeightCm / 2.54 - 3.5)} r={3.2 * geo.s} fill="#243040" />
-            <Rect x={geo.mx(-25.5)} y={geo.mz(pitch.batterHeightCm / 2.54 * 0.84)} width={9 * geo.s} height={(pitch.batterHeightCm / 2.54) * 0.68 * geo.s} rx={4 * geo.s} fill="#1E2A38" />
+            <Circle cx={geo.mx(-21)} cy={geo.mz(pitch.batterHeightCm / 2.54 - 3.5)} r={3.2 * geo.s} fill="#B5C4B0" />
+            <Rect x={geo.mx(-25.5)} y={geo.mz(pitch.batterHeightCm / 2.54 * 0.84)} width={9 * geo.s} height={(pitch.batterHeightCm / 2.54) * 0.68 * geo.s} rx={4 * geo.s} fill="#C3D0BE" />
             {/* 홈플레이트 */}
             <Path
               d={`M ${geo.mx(-8.5)} ${geo.mz(Z_LO + 2)} L ${geo.mx(8.5)} ${geo.mz(Z_LO + 2)} L ${geo.mx(8.5)} ${geo.mz(Z_LO)} L ${geo.mx(0)} ${geo.mz(Z_LO) + 10} L ${geo.mx(-8.5)} ${geo.mz(Z_LO)} Z`}
               fill="#FFFFFF"
-              fillOpacity={0.2}
+              fillOpacity={0.9}
             />
           </Svg>
 
@@ -126,9 +126,9 @@ export function PitchStage({ pitch, mode, userCall, flightKey, skipFlight, onFli
               width: ball.d,
               height: ball.d,
               borderRadius: ball.d / 2,
-              backgroundColor: '#F4F6F8',
-              borderWidth: mode === 'reveal' ? 3 : 0,
-              borderColor: verdictColor,
+              backgroundColor: '#FFFFFF',
+              borderWidth: mode === 'reveal' ? 3 : 1.5,
+              borderColor: mode === 'reveal' ? verdictColor : TEXT,
               transform: [{ translateX: ball.tx }, { translateY: ball.ty }, { scale: ball.sc }],
             }}
           />
@@ -141,5 +141,5 @@ export function PitchStage({ pitch, mode, userCall, flightKey, skipFlight, onFli
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, borderRadius: 24, overflow: 'hidden', minHeight: 260 },
+  wrap: { flex: 1, borderRadius: 16, overflow: 'hidden', minHeight: 260 },
 });

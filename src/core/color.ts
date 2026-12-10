@@ -37,6 +37,16 @@ export function ensureContrastOnDark(fg: string, bg: string, min = 4.5): string 
   return '#ffffff';
 }
 
+/** fg를 검정 쪽으로 섞어 밝은 bg 위에서 대비 min 이상이 될 때까지 어둡게 한다(라이트 테마용). */
+export function ensureContrastOnLight(fg: string, bg: string, min = 4.5): string {
+  if (contrast(fg, bg) >= min) return fg;
+  for (let t = 0.03; t <= 1.0001; t += 0.02) {
+    const c = mix(fg, '#000000', t);
+    if (contrast(c, bg) >= min) return c;
+  }
+  return '#000000';
+}
+
 /** accent 위에 올릴 글자색: 흑/백 중 대비가 큰 쪽 (항상 4.5 이상 보장). */
 export function onColor(bg: string): string {
   return contrast('#000000', bg) >= contrast('#ffffff', bg) ? '#000000' : '#ffffff';

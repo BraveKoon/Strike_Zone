@@ -11,7 +11,8 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { BG, SURFACE, SURFACE_2, TEXT, TEXT_MUTED } from '../core/teams';
+import Svg, { Line, Rect } from 'react-native-svg';
+import { BG, LINE, SURFACE, TEXT, TEXT_MUTED } from '../core/teams';
 import { haptic } from '../services/haptics';
 import { useTheme } from './theme';
 
@@ -51,6 +52,8 @@ type TProps = {
   accessibilityLabel?: string;
 };
 export function T({ children, size = 16, weight = '500', color = TEXT, center, style, numberOfLines, maxScale = 1.6, accessibilityLabel }: TProps) {
+  // 밝은 톤에서는 900(블랙) 굵기가 답답해 보여 800까지만 쓴다.
+  if (weight === '900') weight = '800';
   return (
     <Text
       accessibilityLabel={accessibilityLabel}
@@ -67,17 +70,41 @@ export function Screen({ children, style }: { children: ReactNode; style?: Style
   return <View style={[{ flex: 1, backgroundColor: BG }, style]}>{children}</View>;
 }
 
-export function Card({ children, style, accent }: { children: ReactNode; style?: StyleProp<ViewStyle>; accent?: boolean }) {
+/**
+ * 기본: 흰 카드 + 얇은 테두리. accent: 왼쪽에 구단색 띠(스코어북 여백선).
+ * solid: 구단색으로 꽉 채운 히어로 카드(글자는 onAccent).
+ */
+export function Card({ children, style, accent, solid }: { children: ReactNode; style?: StyleProp<ViewStyle>; accent?: boolean; solid?: boolean }) {
   const th = useTheme();
   return (
-    <View style={[styles.card, accent && { borderColor: th.accent, borderWidth: 2 }, style]}>{children}</View>
+    <View style={[styles.card, solid && { backgroundColor: th.accent, borderColor: th.accent }, accent && !solid && { paddingLeft: 20 }, style]}>
+      {accent && !solid ? <View style={[styles.stripe, { backgroundColor: th.accent }]} /> : null}
+      {children}
+    </View>
+  );
+}
+
+/** 3x3 스트라이크존 도안(장식). 히어로 카드 우상단 등에 사용. */
+export function ZoneMark({ size = 72, color = TEXT, opacity = 0.9, dot }: { size?: number; color?: string; opacity?: number; dot?: string }) {
+  const u = size / 3;
+  return (
+    <Svg width={size} height={size} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Rect x={1} y={1} width={size - 2} height={size - 2} fill="none" stroke={color} strokeOpacity={opacity} strokeWidth={2} />
+      {[1, 2].map((i) => (
+        <Line key={`v${i}`} x1={u * i} y1={1} x2={u * i} y2={size - 1} stroke={color} strokeOpacity={opacity * 0.5} strokeWidth={1} />
+      ))}
+      {[1, 2].map((i) => (
+        <Line key={`h${i}`} x1={1} y1={u * i} x2={size - 1} y2={u * i} stroke={color} strokeOpacity={opacity * 0.5} strokeWidth={1} />
+      ))}
+      {dot ? <Rect x={u * 2 + u * 0.28} y={u * 0.28} width={u * 0.44} height={u * 0.44} rx={u * 0.22} fill={dot} /> : null}
+    </Svg>
   );
 }
 
 type BProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'inverse';
   big?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -92,8 +119,8 @@ export function Button({ label, onPress, variant = 'primary', big, disabled, acc
   const th = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
   const dur = useDur();
-  const bg = variant === 'primary' ? (fill ?? th.accent) : variant === 'secondary' ? SURFACE_2 : 'transparent';
-  const fg = variant === 'primary' ? (onFill ?? th.onAccent) : TEXT;
+  const bg = variant === 'primary' ? (fill ?? th.accent) : variant === 'inverse' ? '#FFFFFF' : variant === 'secondary' ? SURFACE : 'transparent';
+  const fg = variant === 'primary' ? (onFill ?? th.onAccent) : variant === 'inverse' ? th.accent : TEXT;
   const anim = (to: number) => Animated.timing(scale, { toValue: to, duration: dur(MOTION.fast), easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   return (
     <Animated.View style={[{ transform: [{ scale }] }, style]}>
@@ -111,10 +138,10 @@ export function Button({ label, onPress, variant = 'primary', big, disabled, acc
         }}
         style={[
           styles.btn,
-          { backgroundColor: bg, minHeight: big ? 68 : 56, opacity: disabled ? 0.45 : 1 },
-          variant === 'secondary' && { borderWidth: 1, borderColor: '#2C3846' },
+          { backgroundColor: bg, minHeight: big ? 62 : 52, opacity: disabled ? 0.4 : 1 },
+          variant === 'secondary' && { borderWidth: 1, borderColor: '#C4BFAE' },
         ]}>
-        <T size={big ? 22 : 17} weight="900" color={fg} center>
+        <T size={big ? 20 : 16} weight="800" color={fg} center>
           {label}
         </T>
       </Pressable>
@@ -134,7 +161,7 @@ export function Chip({ label, selected, onPress, a11y }: { label: string; select
         onPress();
       }}
       style={[styles.chip, selected && { backgroundColor: th.accent, borderColor: th.accent }]}>
-      <T size={15} weight="800" color={selected ? th.onAccent : TEXT}>
+      <T size={15} weight="700" color={selected ? th.onAccent : TEXT}>
         {label}
       </T>
     </Pressable>
@@ -162,20 +189,32 @@ export function AnimatedNumber({ value, format, size = 96, color = TEXT, suffix,
   );
 }
 
-/** 전광판 느낌의 숫자 패널 */
+/** 숫자 패널 */
 export function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
-  const th = useTheme();
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${label} ${value}`}>
-      <Muted size={13} weight="700">{label}</Muted>
-      <T size={30} weight="900" color={color ?? th.accent} maxScale={1.3}>{value}</T>
+      <Muted size={13} weight="600">{label}</Muted>
+      <T size={28} weight="800" color={color ?? TEXT} maxScale={1.3}>{value}</T>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: SURFACE, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: SURFACE_2 },
-  btn: { borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 14 },
-  chip: { minHeight: 44, minWidth: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: '#2C3846', backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
-  stat: { flex: 1, backgroundColor: SURFACE, borderRadius: 16, padding: 12, borderWidth: 1, borderColor: SURFACE_2, gap: 2 },
+  card: {
+    backgroundColor: SURFACE,
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: LINE,
+    overflow: 'hidden',
+    shadowColor: '#1A2230',
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
+  btn: { borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 12 },
+  chip: { minHeight: 44, minWidth: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: '#C4BFAE', backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
+  stat: { flex: 1, backgroundColor: SURFACE, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: LINE, gap: 2 },
 });

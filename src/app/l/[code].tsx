@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SURFACE, SURFACE_2, TEXT } from '../../core/teams';
+import { LINE, SURFACE, TEXT } from '../../core/teams';
 import { api, inviteUrl, type LeagueView } from '../../services/api';
 import { haptic } from '../../services/haptics';
 import { track } from '../../services/analytics';
@@ -46,7 +46,7 @@ export default function League() {
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, paddingBottom: 32, gap: 14 }}>
         <View>
-          <T size={13} weight="900" color={th.accent} style={{ letterSpacing: 2 }}>MINI LEAGUE · {code}</T>
+          <Muted size={13} weight="600">미니 리그 · 코드 {code}</Muted>
           <T size={28} weight="900">{name}</T>
           {created ? <T size={15} weight="800" color={th.accent}>리그가 만들어졌어요! 링크를 친구에게 보내 보세요.</T> : null}
         </View>
@@ -78,5 +78,5 @@ export default function League() {
   );
 }
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, borderRadius: 16, backgroundColor: SURFACE, borderWidth: 1, borderColor: SURFACE_2, minHeight: 64 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, borderRadius: 12, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, minHeight: 64 },
 });
