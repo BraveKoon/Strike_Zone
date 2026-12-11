@@ -1,10 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { liveStreak } from '../core/streak';
 import { summarizeRound } from '../core/scoring';
-import { teamName } from '../core/teams';
+import { LINE, SURFACE, teamName } from '../core/teams';
 import { Stage } from '../features/play/Stage';
 import { useStanding } from '../features/standing';
 import { track } from '../services/analytics';
@@ -51,6 +51,20 @@ export default function Result() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32, gap: 16 }}>
+        <View style={styles.topBar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="홈으로 나가기"
+            hitSlop={8}
+            onPress={() => {
+              haptic.tap();
+              router.replace('/');
+            }}
+            style={styles.homeBtn}>
+            <T size={15} weight="700">‹ 홈</T>
+          </Pressable>
+        </View>
+
         <View style={styles.head}>
           <Muted size={14} weight="800">이번 판 정확도 · {sum.total}구 중 {sum.correct}구 적중</Muted>
           <AnimatedNumber value={pct} size={112} suffix="%" color={sum.grade === 'S' || sum.grade === 'A' ? th.accent : undefined} />
@@ -134,6 +148,8 @@ export default function Result() {
 }
 
 const styles = StyleSheet.create({
+  topBar: { flexDirection: 'row', justifyContent: 'flex-start' },
+  homeBtn: { minHeight: 44, minWidth: 72, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
   head: { alignItems: 'center', gap: 4 },
   statRow: { flexDirection: 'row', gap: 10 },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
