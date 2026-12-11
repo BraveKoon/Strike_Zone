@@ -33,6 +33,11 @@
 ## 2. GitHub Actions로 iOS 빌드 (기본 경로) ☐
 EAS 클라우드 빌드는 무료 한도(월 빌드 수)가 있어서, 기본 경로를 **GitHub Actions의 macOS 러너**로 옮겼습니다(`.github/workflows/ios-testflight.yml`). 저장소가 public이라 러너 사용 시간은 무료이고, Expo 계정·토큰이 필요 없습니다. 서명은 App Store Connect API 키로 Xcode가 인증서·프로파일을 자동 생성(클라우드 관리 서명)하므로 인증서 파일을 따로 만들 필요가 없습니다.
 
+**0. 기기 1대 등록(필수, 한 번만)**: Xcode가 서명용 프로파일을 만들려면 개발자 계정에 등록된 기기가 최소 1대 있어야 합니다. TestFlight만 쓰면 기기를 등록한 적이 없을 수 있어요. 
+- iPhone의 UDID 확인: Mac이 있으면 Finder에서 기기 선택 → 정보 줄을 클릭하면 UDID가 나옵니다. Mac이 없으면 https://udid.tools 등에서 확인할 수 있습니다.
+- https://developer.apple.com/account → **Certificates, Identifiers & Profiles → Devices → ＋** → 이름과 UDID 입력 → 등록
+- 이미 등록한 기기가 있다면 건너뜁니다. 빌드가 "no devices" 오류로 실패하면 이 단계 문제입니다.
+
 **준비물 4개 → GitHub Secrets**
 
 1. **App Store Connect API 키** 만들기

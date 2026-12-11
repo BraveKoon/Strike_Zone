@@ -66,6 +66,12 @@ jobs:
         with:
           xcode-version: latest-stable
       - if: steps.chk.outputs.ok == '1'
+        name: 도구 버전 기록
+        run: |
+          sw_vers
+          xcodebuild -version
+          node -v
+      - if: steps.chk.outputs.ok == '1'
         run: npm ci
       - if: steps.chk.outputs.ok == '1'
         id: ver
@@ -110,7 +116,7 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            -quiet
+            -quiet 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
       - if: steps.chk.outputs.ok == '1'
         name: ExportOptions 작성
         run: |
@@ -141,7 +147,7 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee -a "$RUNNER_TEMP/xcodebuild.log"
           {
             echo "### iOS ${{ steps.ver.outputs.version }} (${{ steps.ver.outputs.build }})"
             if [ "${{ inputs.submit }}" = "true" ]; then
@@ -156,6 +162,19 @@ jobs:
           name: strzone-ios-${{ steps.ver.outputs.version }}-${{ steps.ver.outputs.build }}
           path: ${{ runner.temp }}/export/*.ipa
           retention-days: 7
+      - if: failure() && steps.chk.outputs.ok == '1'
+        name: 실패 원인 안내
+        run: |
+          LOG="$RUNNER_TEMP/xcodebuild.log"
+          [ -f "$LOG" ] || exit 0
+          if grep -qiE "no devices|doesn't include any devices|no registered devices" "$LOG"; then
+            echo "::error::Apple 개발자 계정에 등록된 기기가 없어 서명용 프로파일을 못 만들었습니다. developer.apple.com → Certificates, Identifiers & Profiles → Devices에 iPhone UDID를 1대 등록한 뒤 다시 실행하세요 (docs/APP_STORE.md 2단계 0번)."
+          elif grep -qiE "forbidden|not authorized|insufficient|permission|401|403" "$LOG"; then
+            echo "::error::App Store Connect API 키 권한이 부족합니다. 키 액세스를 '관리자(Admin)'로 만들었는지 확인하세요 (docs/APP_STORE.md 2단계)."
+          elif grep -qiE "provisioning profile|signing|certificate" "$LOG"; then
+            echo "::error::서명(인증서/프로파일) 오류입니다. 로그의 'error:' 줄을 확인하세요 (docs/APP_STORE.md 2단계)."
+          fi
+          grep -E "error:|ARCHIVE FAILED|EXPORT FAILED" "$LOG" | head -20 || true
       - if: always() && steps.chk.outputs.ok == '1'
         name: 키 파일 삭제
         run: rm -f "$ASC_KEY_PATH"
