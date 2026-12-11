@@ -22,6 +22,6 @@
 4. 실패하면 태그/릴리즈를 지우지 말고 원인을 고쳐 **PATCH 버전으로 다시** 릴리즈한다(버전 재사용 금지).
 
 ## 4. 스토어 배포 (iOS)
-- 새 버전 GitHub Release가 만들어지면 Release 워크플로가 이어서 **`app-store.yml`(iOS 빌드 → TestFlight 업로드)** 을 호출한다. `EXPO_TOKEN`이 없으면 경고만 남기고 건너뛴다.
+- 새 버전 GitHub Release가 만들어지면 Release 워크플로가 이어서 **`ios-testflight.yml`(GitHub Actions macOS 러너에서 iOS 빌드 → TestFlight 업로드)** 을 호출한다. App Store Connect API 키 시크릿(`ASC_API_KEY_P8`·`ASC_KEY_ID`·`ASC_ISSUER_ID`·`APPLE_TEAM_ID`)이 없으면 경고만 남기고 건너뛴다. EAS 클라우드 빌드(`app-store.yml`)는 한도가 남아 있을 때 쓰는 수동 대체 경로다.
 - **심사 제출·출시는 자동으로 하지 않는다**(되돌리기 어려운 외부 행위). App Store Connect에서 사람이 한다.
-- 최초 1회 준비(Expo 토큰, 인증서, App Store Connect 앱 등록)와 심사 체크리스트: [docs/APP_STORE.md](APP_STORE.md)
+- 최초 1회 준비(App Store Connect API 키·GitHub Secrets, 앱 등록)와 심사 체크리스트: [docs/APP_STORE.md](APP_STORE.md)

@@ -30,12 +30,44 @@
   → 개인정보처리방침 `https://bravekoon.github.io/-/privacy/`, 지원 `…/support/`, 초대 `…/l/?c=코드` 가 배포됩니다(스토어 등록에 개인정보처리방침 URL 필수).
 - Settings → General → **Default branch: `main`**
 
-## 2. Expo 계정·토큰 ☐
+## 2. GitHub Actions로 iOS 빌드 (기본 경로) ☐
+EAS 클라우드 빌드는 무료 한도(월 빌드 수)가 있어서, 기본 경로를 **GitHub Actions의 macOS 러너**로 옮겼습니다(`.github/workflows/ios-testflight.yml`). 저장소가 public이라 러너 사용 시간은 무료이고, Expo 계정·토큰이 필요 없습니다. 서명은 App Store Connect API 키로 Xcode가 인증서·프로파일을 자동 생성(클라우드 관리 서명)하므로 인증서 파일을 따로 만들 필요가 없습니다.
+
+**준비물 4개 → GitHub Secrets**
+
+1. **App Store Connect API 키** 만들기
+   - https://appstoreconnect.apple.com → **사용자 및 액세스** → **통합** 탭 → **App Store Connect API** → **팀 키**
+   - (처음이면 계정 소유자가 "액세스 요청"을 먼저 눌러야 합니다)
+   - **＋** → 이름 `github-actions`, 액세스 **관리자(Admin)** → 생성
+     (업로드만이면 App Manager로도 되지만, 클라우드 서명이 배포 인증서를 만들려면 Admin이 안전합니다)
+   - 만들어진 줄의 **키 ID**(10자리)를 적어 두고, 페이지 맨 위의 **Issuer ID**(UUID 모양)도 적어 둡니다.
+   - **API 키 다운로드**(`AuthKey_XXXXXXXXXX.p8`) — **한 번만** 받을 수 있으니 안전한 곳에 보관하세요.
+2. **Team ID**: https://developer.apple.com/account → **멤버십 세부 정보** → 팀 ID(영문+숫자 10자리)
+3. GitHub → 저장소 → **Settings → Secrets and variables → Actions → New repository secret** 으로 4개 등록:
+
+| 이름 | 값 |
+|---|---|
+| `ASC_API_KEY_P8` | `.p8` 파일을 텍스트 편집기로 열어 `-----BEGIN PRIVATE KEY-----`부터 `-----END PRIVATE KEY-----`까지 **전체** 복사 |
+| `ASC_KEY_ID` | 키 ID |
+| `ASC_ISSUER_ID` | Issuer ID |
+| `APPLE_TEAM_ID` | Team ID |
+
+> 이 값들은 비밀입니다. **채팅이나 이슈, 코드에 붙여넣지 말고** GitHub Secrets에만 넣으세요. 하나라도 없으면 워크플로는 실패하지 않고 경고만 남긴 채 빌드를 건너뜁니다.
+
+4. 첫 실행: **Actions → iOS TestFlight (GitHub Actions · macOS 러너) → Run workflow** (`submit` 켠 채로). 이후에는 버전을 올린 PR을 머지하면 Release 워크플로가 자동으로 호출합니다.
+
+동작: `npm ci` → 빌드 번호·팀 ID 주입(커밋 안 함) → `expo prebuild --platform ios`(+pod install) → `xcodebuild archive`(자동 서명) → `xcodebuild -exportArchive`(`destination: upload`로 TestFlight 업로드).
+- 빌드 번호는 "2025-12-06 이후 경과 분"이라 항상 늘어나고, EAS가 쓰던 작은 번호보다 큽니다. 나중에 EAS 빌드로 돌아가면 `eas build:version:set`으로 원격 카운터를 올려야 합니다.
+- 소요 시간은 보통 20~40분입니다. 실패하면 Actions 로그의 `xcodebuild` 오류(서명/프로파일 문구)를 확인하세요.
+
+> EAS 빌드 한도가 남아 있을 때만 쓰는 수동 대체 경로는 **App Store (EAS 클라우드 빌드 · 수동 대체 경로)** 워크플로이며, 아래 3~4단계(Expo 토큰, EAS 인증서)는 그 경로에서만 필요합니다.
+
+## 2-b. (대체 경로) Expo 계정·토큰 ☐
 1. https://expo.dev 가입(무료 플랜으로 시작 가능, iOS 빌드는 월 한도 내).
 2. 계정 설정 → **Access tokens** → 새 토큰 생성.
 3. GitHub → Settings → Secrets and variables → Actions → **New repository secret**: 이름 `EXPO_TOKEN`, 값 = 토큰.
 
-## 3. 1회 로컬 설정: iOS 배포 인증서 ☐
+## 3. (대체 경로) 1회 로컬 설정: EAS iOS 배포 인증서 ☐
 본인 컴퓨터(Mac/Windows/Linux 모두 가능, **Node 22** 필요)에서:
 ```bash
 git clone https://github.com/BraveKoon/-.git strzone && cd strzone
@@ -59,10 +91,9 @@ npx eas-cli@27.11.0 credentials -p ios       # 메뉴에서 production 프로필
    - 현재 값: `6845024151`
 
 ## 5. iOS 빌드 → TestFlight 업로드 (자동)
-- **자동**: 버전을 올린 PR이 `main`에 머지되면 Release 워크플로가 GitHub Release를 만든 뒤 `app-store.yml`을 호출합니다.
-- **수동**: Actions → *App Store (iOS 빌드 → TestFlight 업로드)* → Run workflow.
-- 흐름: `npm ci` → EAS 프로젝트 연결 → `eas build -p ios --profile production --non-interactive --wait`(빌드 번호는 EAS가 자동 증가) → `eas submit … --non-interactive`(TestFlight 업로드).
-- `EXPO_TOKEN`이 없으면 경고만 남기고 건너뜁니다. Apple ID가 없으면 빌드만 하고 업로드는 건너뜁니다.
+- **자동**: 버전을 올린 PR이 `main`에 머지되면 Release 워크플로가 GitHub Release를 만든 뒤 `ios-testflight.yml`(GitHub Actions macOS 러너)을 호출합니다. 준비 방법은 위 2단계.
+- **수동**: Actions → *iOS TestFlight (GitHub Actions · macOS 러너)* → Run workflow. `submit`을 끄면 업로드 없이 `.ipa`만 아티팩트로 저장합니다.
+- Apple ID(앱 번호)는 이 경로에서는 쓰지 않습니다(번들 ID `app.strzone.fan`으로 연결). `ascAppId`는 EAS 대체 경로용입니다.
 
 ## 6. TestFlight 실기기 테스트 ☐
 App Store Connect → TestFlight → 내부 테스트 그룹에 본인 추가 → iPhone의 TestFlight 앱으로 설치. 아직 검증하지 못한 항목:

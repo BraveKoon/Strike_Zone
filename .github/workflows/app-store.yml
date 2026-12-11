@@ -1,7 +1,7 @@
-name: App Store (iOS 빌드 → TestFlight 업로드)
+name: App Store (EAS 클라우드 빌드 · 수동 대체 경로)
 
 # EAS로 iOS 프로덕션 빌드를 만들고 App Store Connect(TestFlight)에 업로드한다.
-#  - 릴리즈 워크플로가 새 버전을 만들면 자동 호출(workflow_call), Actions 탭에서 수동 실행도 가능.
+#  - 기본 경로는 ios-testflight.yml(GitHub Actions macOS 러너)이다. 이 워크플로는 EAS 빌드 한도가 남아 있을 때 쓰는 수동 대체 경로(Actions 탭에서만 실행).
 #  - 심사 제출(Submit for Review)과 출시는 하지 않는다 → App Store Connect에서 사람이 한다(docs/APP_STORE.md).
 #  - 필요한 설정(없으면 경고만 남기고 건너뜀):
 #      secrets.EXPO_TOKEN   (필수) Expo 액세스 토큰
@@ -13,11 +13,6 @@ on:
     inputs:
       submit:
         description: 빌드 후 TestFlight에 업로드
-        type: boolean
-        default: true
-  workflow_call:
-    inputs:
-      submit:
         type: boolean
         default: true
 
