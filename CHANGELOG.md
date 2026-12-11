@@ -5,6 +5,9 @@
 
 ## [Unreleased]
 
+### 변경
+- **iOS 빌드를 EAS 클라우드 → GitHub Actions(macOS 러너)로 이전.** EAS 무료 빌드 한도가 다 차서 새 빌드를 만들 수 없었다. 새 워크플로 `ios-testflight.yml`이 `expo prebuild` → `xcodebuild archive`(App Store Connect API 키로 자동 서명) → TestFlight 업로드까지 한다. 저장소가 public이라 러너 시간은 무료이고 Expo 토큰이 필요 없다. 필요한 GitHub Secrets 4개와 만드는 법은 `docs/APP_STORE.md` 2단계. Release 워크플로는 이제 이 워크플로를 호출하고, 기존 EAS 워크플로(`app-store.yml`)는 수동 대체 경로로만 남긴다
+
 ## [0.4.2] - 2026-12-11
 
 ### 변경

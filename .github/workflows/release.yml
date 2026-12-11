@@ -76,11 +76,12 @@ jobs:
             docs/samples/controversy-story.png \
             docs/samples/controversy-clip.mp4
 
-  # 새 버전 릴리즈가 만들어졌으면 iOS 빌드 → TestFlight 업로드 (EXPO_TOKEN 없으면 경고 후 건너뜀)
+  # 새 버전 릴리즈가 만들어졌으면 GitHub Actions(macOS 러너)에서 iOS 빌드 → TestFlight 업로드
+  # (App Store Connect API 키 시크릿이 없으면 경고 후 건너뜀). EAS 빌드는 한도 문제로 쓰지 않는다.
   app-store:
     needs: release
     if: needs.release.outputs.created == 'true'
-    uses: ./.github/workflows/app-store.yml
+    uses: ./.github/workflows/ios-testflight.yml
     with:
       submit: true
     secrets: inherit
