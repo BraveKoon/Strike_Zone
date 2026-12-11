@@ -5,6 +5,9 @@
 
 ## [Unreleased]
 
+### 수정
+- **GitHub Actions iOS 빌드가 `ARCHIVE FAILED`(exit 65)로 실패하던 문제.** 서명·키는 문제가 아니었고, `macos-15` 이미지의 Xcode 26.3(Swift 6.2)로는 Expo SDK 58의 `expo-modules-jsi`가 컴파일되지 않았다(`sending 'slot' risks causing data races`). 러너를 Xcode 27 이미지(`xcode-27`)로 바꾸고 Xcode 27.x를 명시적으로 선택한다
+
 ### 변경
 - **iOS 빌드를 EAS 클라우드 → GitHub Actions(macOS 러너)로 이전.** EAS 무료 빌드 한도가 다 차서 새 빌드를 만들 수 없었다. 새 워크플로 `ios-testflight.yml`이 `expo prebuild` → `xcodebuild archive`(App Store Connect API 키로 자동 서명) → TestFlight 업로드까지 한다. 저장소가 public이라 러너 시간은 무료이고 Expo 토큰이 필요 없다. 필요한 GitHub Secrets 4개와 만드는 법은 `docs/APP_STORE.md` 2단계. Release 워크플로는 이제 이 워크플로를 호출하고, 기존 EAS 워크플로(`app-store.yml`)는 수동 대체 경로로만 남긴다
 

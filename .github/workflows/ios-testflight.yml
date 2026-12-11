@@ -11,7 +11,7 @@ name: iOS TestFlight (GitHub Actions · macOS 러너)
 #      ASC_KEY_ID       키 ID
 #      ASC_ISSUER_ID    Issuer ID
 #      APPLE_TEAM_ID    Apple 개발자 팀 ID(10자리)
-#  - 선택: 저장소 변수 IOS_RUNNER (기본 macos-15). 새 러너 이미지로 옮길 때만 바꾼다.
+#  - 선택: 저장소 변수 IOS_RUNNER (기본 xcode-27). Expo SDK 58의 네이티브 모듈은 Xcode 27(Swift 6.4)이 필요해서 Xcode 27 이미지를 쓴다(macos-15/26 이미지는 최대 Xcode 26.x → Swift 컴파일 오류).
 on:
   workflow_dispatch:
     inputs:
@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: ${{ vars.IOS_RUNNER || 'macos-15' }}
+    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
     timeout-minutes: 90
     env:
       ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
@@ -62,9 +62,16 @@ jobs:
           node-version: 22
           cache: npm
       - if: steps.chk.outputs.ok == '1'
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
+        name: Xcode 27 선택
+        run: |
+          # 설치된 Xcode 27.x 중 가장 높은 버전을 쓴다. 없으면 실패해서 원인이 바로 보이게 한다.
+          X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then
+            echo "::error::이 러너 이미지에 Xcode 27이 없습니다(IOS_RUNNER 변수 확인). 설치된 Xcode: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
+            exit 1
+          fi
+          sudo xcode-select -s "$X/Contents/Developer"
+          echo "선택: $X"
       - if: steps.chk.outputs.ok == '1'
         name: 도구 버전 기록
         run: |
