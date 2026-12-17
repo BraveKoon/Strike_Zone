@@ -9,7 +9,7 @@ import { BAD, LINE, OK, teamName } from '../../core/teams';
 import { useStanding } from '../../features/standing';
 import { requestPermission, syncNotifications } from '../../services/notifications';
 import { actions, useStore } from '../../state/store';
-import { Button, Card, Muted, Screen, Stat, T } from '../../ui/primitives';
+import { Button, Card, FadeIn, Muted, Pill, Screen, SectionTitle, Stat, T, TeamBadge } from '../../ui/primitives';
 import { useTheme } from '../../ui/theme';
 
 export default function Me() {
@@ -28,12 +28,17 @@ export default function Me() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 40, gap: 14 }}>
-        <View>
-          <Muted size={13} weight="600">내 기록</Muted>
-          <T size={28} weight="800">{nickname}</T>
-          <Muted size={14} weight="700">{teamId ? teamName(teamId) : '응원 구단 미선택'} · 가입 없이 이 기기에 저장돼요</Muted>
-        </View>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: insets.top + 14, paddingBottom: 40, gap: 16 }} showsVerticalScrollIndicator={false}>
+        <FadeIn>
+          <Card style={styles.profile}>
+            <TeamBadge teamId={teamId} size={56} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <T size={24} weight="800" numberOfLines={1}>{nickname}</T>
+              <Muted size={14} weight="600">{teamId ? teamName(teamId) : '응원 구단 미선택'}</Muted>
+              <Pill label="가입 없이 이 기기에 저장돼요" />
+            </View>
+          </Card>
+        </FadeIn>
 
         <View style={styles.grid}>
           <Stat label="이번 주 정확도" value={stats.week} />
@@ -50,8 +55,14 @@ export default function Me() {
 
         <Button variant="secondary" label={teamId ? '응원 구단 변경' : '응원 구단 선택'} onPress={() => router.push('/team')} />
 
-        <T size={18} weight="900" style={{ marginTop: 8 }}>최근 한 판</T>
-        {rounds.length === 0 ? <Muted size={15} weight="600">아직 기록이 없어요. 한 판 해볼까요?</Muted> : null}
+        <SectionTitle title="최근 한 판" />
+        {rounds.length === 0 ? (
+          <Card style={{ gap: 10, alignItems: 'flex-start' }}>
+            <T size={16} weight="700">아직 기록이 없어요</T>
+            <Muted size={14} weight="600">30초면 끝나요. 첫 판을 해볼까요?</Muted>
+            <Button label="첫 판 시작" onPress={() => router.push('/play')} />
+          </Card>
+        ) : null}
         {rounds.slice(0, 8).map((r) => {
           const s = summarizeRound(r.results.map((x) => ({ correct: x.correct, score: x.score })));
           return (
@@ -68,17 +79,17 @@ export default function Me() {
           );
         })}
 
-        <T size={18} weight="900" style={{ marginTop: 8 }}>설정</T>
-        <Card style={{ gap: 6 }}>
-          <Setting label="매일 17:30 알림 · 연속 기록 끊김 직전 알림" value={settings.notify} onChange={async (v) => {
+        <SectionTitle title="설정" />
+        <Card style={{ gap: 4, paddingVertical: 8 }}>
+          <Setting label="알림" sub="매일 17:30 · 연속 기록이 끊기기 직전" value={settings.notify} onChange={async (v) => {
             let ok = v;
             if (v) ok = await requestPermission();
             actions.updateSettings({ notify: ok, notifyAsked: true });
             syncNotifications({ enabled: ok, streak });
           }} />
-          <Setting label="진동(햅틱)" value={settings.haptics} onChange={(v) => actions.updateSettings({ haptics: v })} />
-          <Setting label="3D 판정 연출 (끄면 2D 간단 보기)" value={settings.render3d} onChange={(v) => actions.updateSettings({ render3d: v })} />
-          <Setting label="시간 제한 없이 판정 (접근성)" value={settings.relaxedTiming} onChange={(v) => actions.updateSettings({ relaxedTiming: v })} />
+          <Setting label="진동" sub="정답·오답 때 손끝으로 알려줘요" value={settings.haptics} onChange={(v) => actions.updateSettings({ haptics: v })} />
+          <Setting label="3D 판정 연출" sub="끄면 2D로 간단하게 봐요" value={settings.render3d} onChange={(v) => actions.updateSettings({ render3d: v })} />
+          <Setting label="시간 제한 없이 판정" sub="접근성 · 천천히 판단하고 싶을 때" last value={settings.relaxedTiming} onChange={(v) => actions.updateSettings({ relaxedTiming: v })} />
         </Card>
         {render3dAutoOff ? (
           <Card accent>
@@ -92,18 +103,22 @@ export default function Me() {
   );
 }
 
-function Setting({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+function Setting({ label, sub, value, onChange, last }: { label: string; sub: string; value: boolean; onChange: (v: boolean) => void; last?: boolean }) {
   const th = useTheme();
   return (
-    <View style={styles.setting}>
-      <T size={15} weight="700" style={{ flex: 1 }}>{label}</T>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: th.accent, false: '#C4BFAE' }} thumbColor="#FFFFFF" />
+    <View style={[styles.setting, !last && { borderBottomWidth: 1 }]}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T size={16} weight="700">{label}</T>
+        <Muted size={12} weight="600">{sub}</Muted>
+      </View>
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={`${label}. ${sub}`} trackColor={{ true: th.accent, false: '#C4BFAE' }} thumbColor="#FFFFFF" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', gap: 10 },
+  grid: { flexDirection: 'row', gap: 12 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   roundRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
-  setting: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderBottomColor: LINE },
+  setting: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderBottomColor: LINE },
 });

@@ -12,7 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Svg, { Line, Rect } from 'react-native-svg';
-import { BG, LINE, SURFACE, TEXT, TEXT_MUTED } from '../core/teams';
+import { BG, LINE, SURFACE, TEXT, TEXT_MUTED, teamShort, teamTheme } from '../core/teams';
 import { haptic } from '../services/haptics';
 import { useTheme } from './theme';
 
@@ -113,9 +113,11 @@ type BProps = {
   fill?: string;
   onFill?: string;
   quiet?: boolean;
+  /** 라벨 아래 작은 보조 설명(예: 스트라이크 / 존에 걸리면) */
+  sub?: string;
 };
 /** 터치 타깃 최소 56dp(권장 48dp 초과). 구단 accent 채움 + 대비 보장 글자색. */
-export function Button({ label, onPress, variant = 'primary', big, disabled, accessibilityLabel, accessibilityHint, style, fill, onFill, quiet }: BProps) {
+export function Button({ label, onPress, variant = 'primary', big, disabled, accessibilityLabel, accessibilityHint, style, fill, onFill, quiet, sub }: BProps) {
   const th = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
   const dur = useDur();
@@ -138,12 +140,17 @@ export function Button({ label, onPress, variant = 'primary', big, disabled, acc
         }}
         style={[
           styles.btn,
-          { backgroundColor: bg, minHeight: big ? 62 : 52, opacity: disabled ? 0.4 : 1 },
+          { backgroundColor: bg, minHeight: big ? (sub ? 72 : 62) : 52, opacity: disabled ? 0.4 : 1 },
           variant === 'secondary' && { borderWidth: 1, borderColor: '#C4BFAE' },
         ]}>
         <T size={big ? 20 : 16} weight="800" color={fg} center>
           {label}
         </T>
+        {sub ? (
+          <T size={12} weight="600" color={fg} center style={{ opacity: 0.8, marginTop: 2 }}>
+            {sub}
+          </T>
+        ) : null}
       </Pressable>
     </Animated.View>
   );
@@ -199,22 +206,109 @@ export function Stat({ label, value, color }: { label: string; value: string; co
   );
 }
 
+
+/** 화면/카드 등장: 살짝 떠오르며 나타난다(모션 줄이기면 즉시). delay로 순서를 줄 수 있다. */
+export function FadeIn({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
+  const reduce = useReduceMotion();
+  const v = useRef(new Animated.Value(reduce ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduce) return v.setValue(1);
+    const a = Animated.timing(v, { toValue: 1, duration: MOTION.slow + 60, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [v, delay, reduce]);
+  return (
+    <Animated.View style={[{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }, style]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** 누르면 살짝 눌리는 카드형 버튼(목록 행·구단 카드 등). */
+export function PressCard({ children, onPress, style, label, hint, selected }: { children: ReactNode; onPress: () => void; style?: StyleProp<ViewStyle>; label: string; hint?: string; selected?: boolean }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const dur = useDur();
+  const anim = (to: number) => Animated.timing(scale, { toValue: to, duration: dur(MOTION.fast), easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={hint}
+        accessibilityState={{ selected: !!selected }}
+        onPressIn={() => anim(0.98)}
+        onPressOut={() => anim(1)}
+        onPress={() => {
+          haptic.tap();
+          onPress();
+        }}
+        style={[styles.pressCard, style]}>
+        {children}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+/** 구단 색 원형 배지(공식 로고 대신 약칭). */
+export function TeamBadge({ teamId, size = 40 }: { teamId: string | null | undefined; size?: number }) {
+  const th = teamTheme(teamId);
+  const txt = teamId ? teamShort(teamId) : '?';
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: th.accent, alignItems: 'center', justifyContent: 'center' }}>
+      <T size={txt.length > 2 ? size * 0.29 : size * 0.38} weight="800" color={th.onAccent} maxScale={1.1}>
+        {txt}
+      </T>
+    </View>
+  );
+}
+
+/** 작은 알약 라벨(상태 표시). */
+export function Pill({ label, color = TEXT_MUTED, bg = '#EFEDE4' }: { label: string; color?: string; bg?: string }) {
+  return (
+    <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: bg }}>
+      <T size={12} weight="700" color={color}>
+        {label}
+      </T>
+    </View>
+  );
+}
+
+/** 섹션 제목 + 오른쪽 보조 문구 */
+export function SectionTitle({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+      <T size={19} weight="800">
+        {title}
+      </T>
+      {hint ? (
+        <Muted size={12} weight="600">
+          {hint}
+        </Muted>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: {
     backgroundColor: SURFACE,
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: 20,
+    padding: 18,
     borderWidth: 1,
     borderColor: LINE,
     overflow: 'hidden',
     shadowColor: '#1A2230',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
+  pressCard: { backgroundColor: SURFACE, borderRadius: 18, borderWidth: 1, borderColor: LINE, padding: 14, shadowColor: '#1A2230', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
   stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
-  btn: { borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 12 },
+  btn: { borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 12 },
   chip: { minHeight: 44, minWidth: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: '#C4BFAE', backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
-  stat: { flex: 1, backgroundColor: SURFACE, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: LINE, gap: 2 },
+  stat: { flex: 1, backgroundColor: SURFACE, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 14, borderWidth: 1, borderColor: LINE, gap: 2 },
 });
