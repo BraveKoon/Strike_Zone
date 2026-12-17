@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { liveStreak } from '../core/streak';
-import { summarizeRound } from '../core/scoring';
+import { roundBreakdowns, summarizeRound } from '../core/scoring';
+import { starsText, tierOf } from '../core/difficulty';
 import { BAD, LINE, OK, SURFACE, teamName } from '../core/teams';
 import { Stage } from '../features/play/Stage';
 import { useStanding } from '../features/standing';
@@ -27,6 +28,7 @@ export default function Result() {
   const standing = useStanding();
 
   const sum = useMemo(() => (round ? summarizeRound(round.results.map((r) => ({ correct: r.correct, score: r.score }))) : null), [round]);
+  const bds = useMemo(() => (round ? roundBreakdowns(round.results) : []), [round]);
   const firstWrong = round ? Math.max(0, round.results.findIndex((r) => !r.correct)) : 0;
   const [sel, setSel] = useState(firstWrong);
   const [replay, setReplay] = useState(0);
@@ -132,7 +134,26 @@ export default function Result() {
             />
           </View>
           <Button variant="secondary" label="공이 날아오는 모습 다시 보기" onPress={() => { setSkip(false); setReplay((k) => k + 1); }} />
-          <Muted size={13} weight="600">{cur.correct ? '정답!' : '아쉬워요.'} 경계선까지의 거리가 가까울수록 높은 점수를 받아요.</Muted>
+          <Card style={{ gap: 8 }}>
+            <View style={styles.bdHead}>
+              <T size={16} weight="800">{cur.correct ? '정답!' : cur.userCall === 'timeout' ? '시간 초과' : '아쉬워요'}</T>
+              <T size={14} weight="800" color={th.accent}>{starsText(tierOf(cur.edgeMarginIn).stars)} {tierOf(cur.edgeMarginIn).label}</T>
+            </View>
+            {cur.correct ? (
+              <>
+                <BdRow label="정답 기본" value={bds[sel].base} />
+                <BdRow label="난이도 보너스" value={bds[sel].difficulty} hint="경계선에 가까울수록 최대 +100" />
+                <BdRow label="속도 보너스" value={bds[sel].speed} hint="빨리 판정할수록 최대 +50" />
+                <BdRow label="연속 정답 보너스" value={bds[sel].combo} hint="연속 정답마다 +10, 최대 +40" />
+                <View style={styles.bdTotal}>
+                  <T size={15} weight="800">이 구 점수</T>
+                  <T size={18} weight="800" color={th.accent}>{bds[sel].total}</T>
+                </View>
+              </>
+            ) : (
+              <Muted size={13} weight="600">오답은 0점이에요. 어려운 공일수록 맞혔을 때 점수가 커요(경계선에 가까울수록 난이도 보너스 최대 +100).</Muted>
+            )}
+          </Card>
         </View>
 
         {!asked ? (
@@ -159,7 +180,22 @@ export default function Result() {
   );
 }
 
+function BdRow({ label, value, hint }: { label: string; value: number; hint?: string }) {
+  return (
+    <View style={styles.bdRow} accessible accessibilityLabel={`${label} ${value}점${hint ? `. ${hint}` : ''}`}>
+      <View style={{ flex: 1 }}>
+        <T size={14} weight="700">{label}</T>
+        {hint ? <Muted size={11} weight="600">{hint}</Muted> : null}
+      </View>
+      <T size={15} weight="800">+{value}</T>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  bdHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  bdRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bdTotal: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: LINE, paddingTop: 8, marginTop: 2 },
   topBar: { flexDirection: 'row', justifyContent: 'flex-start' },
   homeBtn: { minHeight: 44, minWidth: 72, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
   head: { alignItems: 'center', gap: 6 },

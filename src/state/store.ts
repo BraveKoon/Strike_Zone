@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { kstWeekKey } from '../core/dates';
 import { EMPTY_STREAK, recordPlay, type StreakState } from '../core/streak';
 import type { AnswerRecord, Call, Pitch } from '../core/types';
-import type { UserWeekRow } from '../core/ranking';
+import type { PlayerWeekRow, UserWeekRow } from '../core/ranking';
 
 /** 가입 없이 시작: 로컬 익명 프로필. 서버 연동 시 anonId로 익명 계정을 만들고 이후 소셜 로그인으로 승격(docs/03). */
 export interface RoundPitchResult {
@@ -213,4 +213,14 @@ export function weekRow(s: AppState, now = Date.now()): UserWeekRow | null {
   const wk = kstWeekKey(now);
   const mine = s.answers.filter((a) => kstWeekKey(a.ts) === wk);
   return { userId: s.anonId, teamId: s.teamId, attempts: mine.length, correct: mine.filter((a) => a.correct).length };
+}
+
+/** 이번 주(KST) 내 한 판 기록 → 개인 랭킹 입력 행(한 판 = 5구 점수 합) */
+export function playerWeekRow(s: AppState, now = Date.now()): PlayerWeekRow | null {
+  const wk = kstWeekKey(now);
+  const rounds = s.rounds
+    .filter((r) => kstWeekKey(r.ts) === wk)
+    .map((r) => ({ score: r.results.reduce((a, x) => a + x.score, 0), correct: r.results.filter((x) => x.correct).length, attempts: r.results.length }));
+  if (rounds.length === 0) return null;
+  return { userId: s.anonId, nickname: s.nickname, teamId: s.teamId, rounds };
 }

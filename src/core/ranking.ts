@@ -100,3 +100,69 @@ export function teamContribution(
   const e = effective(me, cap);
   return Math.round((e.correct - e.attempts * leagueMean) * 10) / 10;
 }
+
+/**
+ * 개인 랭킹 (주간 시즌, 구단 대항전과 별개)
+ *
+ * 구단 순위는 '정확도'만 쓰지만(위 설명), 개인 랭킹은 난이도·속도·콤보가 들어간 '점수'로 겨룬다.
+ *  - 주간 점수 = 이번 주 한 판(5구) 점수 중 **상위 N판(기본 10)의 합** → 오래 많이 한다고 무한정 유리하지 않다(캡).
+ *    못한 판은 버려지므로 부담 없이 도전할 수 있다.
+ *  - 한 판의 난이도 구성은 같은 램프(쉬움→아슬아슬)로 생성되므로, 판마다 난이도 '운' 차이는 작다.
+ *  - 정렬: 점수 ↓ → 정확도 ↓ → 반영 판 수 ↑ → userId (동점 결정성).
+ */
+export interface PlayerRound {
+  score: number;
+  correct: number;
+  attempts: number;
+}
+export interface PlayerWeekRow {
+  userId: string;
+  nickname: string;
+  teamId: string | null;
+  rounds: PlayerRound[];
+}
+export const PLAYER_TOP_ROUNDS = 10;
+
+export interface PlayerRankRow {
+  userId: string;
+  nickname: string;
+  teamId: string | null;
+  rank: number;
+  /** 상위 N판 점수 합 */
+  score: number;
+  /** 반영된 판들의 정확도 0..1 */
+  accuracy: number;
+  /** 이번 주 한 판 수(전체) */
+  rounds: number;
+  /** 실제 반영된 판 수(≤ N) */
+  counted: number;
+}
+export interface PlayerRankingResult {
+  rows: PlayerRankRow[];
+  total: number;
+  topRounds: number;
+}
+
+export function computePlayerRanking(users: PlayerWeekRow[], topRounds = PLAYER_TOP_ROUNDS): PlayerRankingResult {
+  const scored = users
+    .filter((u) => u.rounds.length > 0)
+    .map((u) => {
+      const best = [...u.rounds].sort((a, b) => b.score - a.score).slice(0, topRounds);
+      const att = best.reduce((a, r) => a + r.attempts, 0);
+      const cor = best.reduce((a, r) => a + r.correct, 0);
+      return {
+        userId: u.userId,
+        nickname: u.nickname,
+        teamId: u.teamId,
+        score: best.reduce((a, r) => a + r.score, 0),
+        accuracy: att > 0 ? cor / att : 0,
+        rounds: u.rounds.length,
+        counted: best.length,
+      };
+    })
+    .sort((a, b) => b.score - a.score || b.accuracy - a.accuracy || b.counted - a.counted || (a.userId < b.userId ? -1 : 1));
+  return { rows: scored.map((r, i) => ({ ...r, rank: i + 1 })), total: scored.length, topRounds };
+}
+
+/** 상위 몇 %인지(1~100, 작을수록 높음). 1위=최소 1%. */
+export const topPercent = (rank: number, total: number): number => (total <= 0 ? 100 : Math.max(1, Math.ceil((rank / total) * 100)));

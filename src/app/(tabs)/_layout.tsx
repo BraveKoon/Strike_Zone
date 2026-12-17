@@ -35,7 +35,7 @@ function RecordIcon({ color, focused }: IconProps) {
   );
 }
 
-/** 하단 탭 3개: 오늘의 퀴즈 / 구단 랭킹 / 내 기록. 라벨은 항상 표시(아이콘 단독 금지 = 접근성). */
+/** 하단 탭 3개: 오늘의 퀴즈 / 랭킹 / 내 기록. 라벨은 항상 표시(아이콘 단독 금지 = 접근성). */
 export default function TabsLayout() {
   const th = useTheme();
   const insets = useSafeAreaInsets();
@@ -52,7 +52,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: BG },
       }}>
       <Tabs.Screen name="index" options={{ title: '오늘의 퀴즈', tabBarIcon: (p) => <DiamondIcon color={p.color} focused={p.focused} /> }} />
-      <Tabs.Screen name="ranking" options={{ title: '구단 랭킹', tabBarIcon: (p) => <BarsIcon color={p.color} focused={p.focused} /> }} />
+      <Tabs.Screen name="ranking" options={{ title: '랭킹', tabBarIcon: (p) => <BarsIcon color={p.color} focused={p.focused} /> }} />
       <Tabs.Screen name="me" options={{ title: '내 기록', tabBarIcon: (p) => <RecordIcon color={p.color} focused={p.focused} /> }} />
     </Tabs>
   );

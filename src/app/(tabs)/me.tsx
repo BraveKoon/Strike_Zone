@@ -6,7 +6,7 @@ import { kstWeekKey } from '../../core/dates';
 import { summarizeRound } from '../../core/scoring';
 import { liveStreak } from '../../core/streak';
 import { BAD, LINE, OK, teamName } from '../../core/teams';
-import { useStanding } from '../../features/standing';
+import { usePlayerStanding, useStanding } from '../../features/standing';
 import { requestPermission, syncNotifications } from '../../services/notifications';
 import { actions, useStore } from '../../state/store';
 import { Button, Card, FadeIn, Muted, Pill, Screen, SectionTitle, Stat, T, TeamBadge } from '../../ui/primitives';
@@ -18,6 +18,7 @@ export default function Me() {
   const th = useTheme();
   const { answers, rounds, streak, teamId, settings, nickname, render3dAutoOff } = useStore((s) => s);
   const standing = useStanding();
+  const player = usePlayerStanding();
   const stats = useMemo(() => {
     const wk = kstWeekKey(Date.now());
     const week = answers.filter((a) => kstWeekKey(a.ts) === wk);
@@ -51,6 +52,11 @@ export default function Me() {
         <View style={styles.grid}>
           <Stat label="총 판정" value={`${stats.total}`} />
           <Stat label="구단 기여도" value={standing.contribution == null ? '-' : `${standing.contribution >= 0 ? '+' : ''}${standing.contribution.toFixed(1)}`} />
+        </View>
+
+        <View style={styles.grid}>
+          <Stat label="이번 주 점수" value={player.myRow ? player.myRow.score.toLocaleString('ko-KR') : '-'} />
+          <Stat label="개인 순위" value={player.rank ? `${player.rank}위` : '-'} />
         </View>
 
         <Button variant="secondary" label={teamId ? '응원 구단 변경' : '응원 구단 선택'} onPress={() => router.push('/team')} />
