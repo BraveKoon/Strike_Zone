@@ -5,11 +5,20 @@
 
 ## [Unreleased]
 
-### 수정
-- **GitHub Actions iOS 빌드가 `ARCHIVE FAILED`(exit 65)로 실패하던 문제.** 서명·키는 문제가 아니었고, `macos-15` 이미지의 Xcode 26.3(Swift 6.2)로는 Expo SDK 58의 `expo-modules-jsi`가 컴파일되지 않았다(`sending 'slot' risks causing data races`). 러너를 Xcode 27 이미지(`xcode-27`)로 바꾸고 Xcode 27.x를 명시적으로 선택한다
+## [0.5.0] - 2026-12-17
 
 ### 변경
+- **UI를 더 예쁘고 쓰기 쉽게 다듬음.** 카드·버튼을 더 둥글고 부드럽게, 화면마다 살짝 떠오르는 등장 모션(모션 줄이기 설정 존중)과 눌림 피드백을 추가했다
+  - 홈: 시간대 인사말, 이번 주 월~일 출석 표시, 논란 판정 행에 번호·투표 상태 알약·화살표, 구단 카드에 구단 배지·순위, 이미 한 날은 "한 판 더 하기"로 안내
+  - 판정: 스트라이크/볼 버튼에 "존에 걸리면/존 밖이면" 설명, 정답·오답 즉시 알림 알약(+점수), 첫 판 안내 말풍선
+  - 결과: 5구 정오 표시 점, 하단 고정 버튼(논란 판정 보기 · 한 판 더)
+  - 랭킹: 순위 메달 색, 구단 원형 배지, "내 구단" 표시, 리그 빈 상태 안내
+  - 내 기록: 프로필 카드, 기록 없을 때 첫 판 시작 버튼, 설정 항목마다 한 줄 설명
+  - 구단 선택: 구단 배지가 있는 큰 카드
 - **iOS 빌드를 EAS 클라우드 → GitHub Actions(macOS 러너)로 이전.** EAS 무료 빌드 한도가 다 차서 새 빌드를 만들 수 없었다. 새 워크플로 `ios-testflight.yml`이 `expo prebuild` → `xcodebuild archive`(App Store Connect API 키로 자동 서명) → TestFlight 업로드까지 한다. 저장소가 public이라 러너 시간은 무료이고 Expo 토큰이 필요 없다. 필요한 GitHub Secrets 4개와 만드는 법은 `docs/APP_STORE.md` 2단계. Release 워크플로는 이제 이 워크플로를 호출하고, 기존 EAS 워크플로(`app-store.yml`)는 수동 대체 경로로만 남긴다
+
+### 수정
+- **GitHub Actions iOS 빌드가 `ARCHIVE FAILED`(exit 65)로 실패하던 문제.** 서명·키는 문제가 아니었고, `macos-15` 이미지의 Xcode 26.3(Swift 6.2)로는 Expo SDK 58의 `expo-modules-jsi`가 컴파일되지 않았다(`sending 'slot' risks causing data races`). 러너를 Xcode 27 이미지(`xcode-27`)로 바꾸고 Xcode 27.x를 명시적으로 선택한다
 
 ## [0.4.2] - 2026-12-11
 

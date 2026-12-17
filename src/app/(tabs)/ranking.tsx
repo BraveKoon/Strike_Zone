@@ -7,8 +7,10 @@ import { LINE, SURFACE, SURFACE_2, TEXT, TEXT_MUTED, teamName, teamTheme } from 
 import { useStanding } from '../../features/standing';
 import { api } from '../../services/api';
 import { useStore } from '../../state/store';
-import { Button, Card, Chip, Muted, Screen, T } from '../../ui/primitives';
+import { Button, Card, Chip, FadeIn, Muted, Pill, PressCard, Screen, T, TeamBadge } from '../../ui/primitives';
 import { useTheme } from '../../ui/theme';
+
+const MEDAL = ['#F2D36B', '#D5D8DE', '#E3B58A'] as const; // 금·은·동(밝은 톤, 글자는 잉크색이라 대비 충분)
 
 export default function Ranking() {
   const router = useRouter();
@@ -32,7 +34,7 @@ export default function Ranking() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 32, gap: 14 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: insets.top + 14, paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
         <View>
           <Muted size={13} weight="600">이번 주 시즌 · {weekLabel(kstWeekKey(now))}</Muted>
           <T size={28} weight="800">구단 랭킹</T>
@@ -68,12 +70,18 @@ export default function Ranking() {
                   key={r.teamId}
                   accessible
                   accessibilityLabel={`${r.rank}위 ${teamName(r.teamId)} 정확도 ${pct}퍼센트, 참여 ${r.players}명${r.provisional ? ', 잠정' : ''}${mine ? ', 내 구단' : ''}`}
-                  style={[styles.row, mine && { borderColor: th.accent, backgroundColor: '#FFFFFF', borderWidth: 2 }]}>
-                  <T size={26} weight="900" color={mine ? th.accent : TEXT} style={{ width: 40 }}>{r.rank}</T>
+                  style={[styles.row, mine && { borderColor: th.accent, borderWidth: 2 }]}>
+                  <View style={[styles.rank, r.rank <= 3 && { backgroundColor: MEDAL[r.rank - 1] }]}>
+                    <T size={15} weight="800" color={r.rank <= 3 ? '#1A2230' : TEXT_MUTED}>{r.rank}</T>
+                  </View>
+                  <TeamBadge teamId={r.teamId} size={38} />
                   <View style={{ flex: 1, gap: 6 }}>
                     <View style={styles.between}>
-                      <T size={16} weight="900">{teamName(r.teamId)}</T>
-                      <T size={18} weight="900" color={th2.accent}>{pct}%</T>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
+                        <T size={16} weight="800" numberOfLines={1} style={{ flexShrink: 1 }}>{teamName(r.teamId)}</T>
+                        {mine ? <Pill label="내 구단" color={th.accent} bg="#FFFFFF" /> : null}
+                      </View>
+                      <T size={18} weight="800" color={th2.accent}>{pct}%</T>
                     </View>
                     <View style={styles.track}><View style={[styles.fill, { width: `${Math.round(w * 100)}%`, backgroundColor: th2.accent }]} /></View>
                     <Muted size={12} weight="700">{r.players.toLocaleString('ko-KR')}명 참여{r.provisional ? ' · 잠정(표본 적음)' : ''}</Muted>
@@ -85,15 +93,20 @@ export default function Ranking() {
           </>
         ) : (
           <View style={{ gap: 12 }}>
-            {leagues.length === 0 ? <Muted size={15} weight="600">아직 참여한 리그가 없어요.</Muted> : null}
+            {leagues.length === 0 ? (
+              <Card style={{ gap: 6 }}>
+                <T size={16} weight="700">아직 참여한 리그가 없어요</T>
+                <Muted size={14} weight="600">친구와 초대 링크로 우리끼리 순위표를 만들어 보세요.</Muted>
+              </Card>
+            ) : null}
             {leagues.map((l) => (
-              <Pressable key={l.code} accessibilityRole="button" accessibilityLabel={`${l.name} 리그 열기`} onPress={() => router.push({ pathname: '/l/[code]', params: { code: l.code } })} style={styles.row}>
+              <PressCard key={l.code} label={`${l.name} 리그 열기`} onPress={() => router.push({ pathname: '/l/[code]', params: { code: l.code } })} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 64 }}>
                 <View style={{ flex: 1 }}>
                   <T size={17} weight="900">{l.name}</T>
                   <Muted size={13} weight="700">{l.kind === 'team' ? '구단 리그' : '친구 리그'} · 코드 {l.code}</Muted>
                 </View>
-                <T size={20} weight="900" color={th.accent}>›</T>
-              </Pressable>
+                <T size={22} weight="800" color={th.accent}>›</T>
+              </PressCard>
             ))}
             <Button label="새 리그 만들기" onPress={() => router.push('/league/new')} />
             <Card style={{ gap: 8 }}>
@@ -117,7 +130,8 @@ export default function Ranking() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, borderRadius: 12, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, minHeight: 76 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 18, backgroundColor: SURFACE, borderWidth: 1, borderColor: LINE, minHeight: 80 },
+  rank: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#EFEDE4', alignItems: 'center', justifyContent: 'center' },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   track: { height: 8, borderRadius: 4, backgroundColor: SURFACE_2, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },

@@ -4,13 +4,13 @@ import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { liveStreak } from '../core/streak';
 import { summarizeRound } from '../core/scoring';
-import { LINE, SURFACE, teamName } from '../core/teams';
+import { BAD, LINE, OK, SURFACE, teamName } from '../core/teams';
 import { Stage } from '../features/play/Stage';
 import { useStanding } from '../features/standing';
 import { track } from '../services/analytics';
 import { requestPermission } from '../services/notifications';
 import { actions, useStore } from '../state/store';
-import { AnimatedNumber, Button, Card, Chip, MOTION, Muted, Screen, Stat, T, useDur } from '../ui/primitives';
+import { AnimatedNumber, Button, Card, Chip, FadeIn, MOTION, Muted, Screen, SectionTitle, Stat, T, TeamBadge, useDur } from '../ui/primitives';
 import { useTheme } from '../ui/theme';
 import { haptic } from '../services/haptics';
 
@@ -50,7 +50,7 @@ export default function Result() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32, gap: 16 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 110, gap: 18 }} showsVerticalScrollIndicator={false}>
         <View style={styles.topBar}>
           <Pressable
             accessibilityRole="button"
@@ -65,12 +65,19 @@ export default function Result() {
           </Pressable>
         </View>
 
-        <View style={styles.head}>
+        <FadeIn style={styles.head}>
           <Muted size={14} weight="800">이번 판 정확도 · {sum.total}구 중 {sum.correct}구 적중</Muted>
           <AnimatedNumber value={pct} size={112} suffix="%" color={sum.grade === 'S' || sum.grade === 'A' ? th.accent : undefined} />
           <T size={20} weight="900" center>{sum.title}</T>
+          <View style={styles.pitchDots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {round.results.map((r, i) => (
+              <View key={i} style={[styles.pdot, { backgroundColor: r.correct ? OK : '#FBE9E5', borderColor: r.correct ? OK : BAD }]}>
+                <T size={13} weight="800" color={r.correct ? '#FFFFFF' : BAD}>{r.correct ? '✓' : '✕'}</T>
+              </View>
+            ))}
+          </View>
           <Muted size={14} weight="700" center>점수 {sum.score.toLocaleString('ko-KR')} · 최고 연속 정답 {sum.maxCombo}</Muted>
-        </View>
+        </FadeIn>
 
         {/* 가장 눈에 띄는 요소: 공유 */}
         <Animated.View style={{ transform: [{ scale: pop }] }}>
@@ -98,12 +105,15 @@ export default function Result() {
             <Button label="응원 구단 선택" onPress={() => router.push('/team')} />
           </Card>
         ) : (
-          <Muted size={13} weight="700" center>이번 판은 {teamName(teamId)} 주간 기록에 반영됐어요</Muted>
+          <View style={styles.teamNote}>
+            <TeamBadge teamId={teamId} size={26} />
+            <Muted size={13} weight="700">이번 판은 {teamName(teamId)} 주간 기록에 반영됐어요</Muted>
+          </View>
         )}
 
         {/* 존 비교 */}
         <View style={{ gap: 10 }}>
-          <T size={18} weight="900">판정 비교</T>
+          <SectionTitle title="판정 비교" hint="탭해서 투구별로 보기" />
           <View style={styles.chips}>
             {round.results.map((r, i) => (
               <Chip key={i} label={`${i + 1} ${r.correct ? '✓' : '✕'}`} a11y={`${i + 1}번 투구 ${r.correct ? '정답' : '오답'}`} selected={i === sel} onPress={() => { setSel(i); setSkip(true); }} />
@@ -140,9 +150,11 @@ export default function Result() {
           </Card>
         ) : null}
 
-        <Button variant="secondary" label="오늘의 논란 판정 보러가기" onPress={() => router.replace('/')} />
-        <Button label="한 판 더" onPress={() => router.replace('/play')} />
       </ScrollView>
+      <View style={[styles.bar, { paddingBottom: insets.bottom + 10 }]}>
+        <Button style={{ flex: 1 }} variant="secondary" label="논란 판정 보기" onPress={() => router.replace('/')} />
+        <Button style={{ flex: 1 }} label="한 판 더" onPress={() => router.replace('/play')} />
+      </View>
     </Screen>
   );
 }
@@ -150,7 +162,11 @@ export default function Result() {
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', justifyContent: 'flex-start' },
   homeBtn: { minHeight: 44, minWidth: 72, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: LINE, backgroundColor: SURFACE, alignItems: 'center', justifyContent: 'center' },
-  head: { alignItems: 'center', gap: 4 },
+  head: { alignItems: 'center', gap: 6 },
+  pitchDots: { flexDirection: 'row', gap: 8, marginVertical: 4 },
+  pdot: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  teamNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, backgroundColor: 'rgba(243,241,234,0.96)', borderTopWidth: 1, borderTopColor: LINE },
   statRow: { flexDirection: 'row', gap: 10 },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
 });

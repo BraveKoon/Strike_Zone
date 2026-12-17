@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LINE, SURFACE, TEAMS, teamTheme } from '../core/teams';
+import { LINE, TEAMS, teamTheme } from '../core/teams';
 import { haptic } from '../services/haptics';
 import { track } from '../services/analytics';
 import { actions, useStore } from '../state/store';
-import { Muted, Screen, T } from '../ui/primitives';
+import { Muted, PressCard, Screen, T, TeamBadge } from '../ui/primitives';
 
 /** 응원 구단 선택: 가입 없이. 선택 즉시 앱 accent가 구단 컬러(AA 보정)로 바뀐다. */
 export default function TeamPick() {
@@ -14,19 +14,18 @@ export default function TeamPick() {
   const current = useStore((s) => s.teamId);
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, gap: 12 }}>
-        <T size={26} weight="900">응원 구단을 골라요</T>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, gap: 14 }}>
+        <T size={28} weight="800">응원 구단을 골라요</T>
         <Muted size={14} weight="600">선택하면 이번 주 구단 대항전에 바로 합류해요. 구단은 언제든 바꿀 수 있어요.</Muted>
         <View style={styles.grid}>
           {TEAMS.map((t) => {
             const th = teamTheme(t.id);
             const sel = current === t.id;
             return (
-              <Pressable
-                key={t.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: sel }}
-                accessibilityLabel={`${t.name}${sel ? ', 선택됨' : ''}`}
+              <View key={t.id} style={{ width: '48.5%' }}>
+              <PressCard
+                selected={sel}
+                label={`${t.name}${sel ? ', 선택됨' : ''}`}
                 onPress={() => {
                   haptic.correct();
                   actions.setTeam(t.id);
@@ -34,10 +33,11 @@ export default function TeamPick() {
                   router.back();
                 }}
                 style={[styles.cell, { borderColor: sel ? th.accent : LINE, borderWidth: sel ? 2 : 1 }]}>
-                <View style={[styles.swatch, { backgroundColor: th.accent }]} />
-                <T size={16} weight="900">{t.name}</T>
-                {sel ? <T size={12} weight="900" color={th.accent}>선택됨</T> : null}
-              </Pressable>
+                <TeamBadge teamId={t.id} size={48} />
+                <T size={15} weight="800" center numberOfLines={2}>{t.name}</T>
+                {sel ? <T size={12} weight="800" color={th.accent}>✓ 선택됨</T> : <View style={{ height: 15 }} />}
+              </PressCard>
+              </View>
             );
           })}
         </View>
@@ -48,6 +48,5 @@ export default function TeamPick() {
 }
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cell: { width: '48%', minHeight: 96, borderRadius: 12, backgroundColor: SURFACE, padding: 14, gap: 6, justifyContent: 'center' },
-  swatch: { width: 36, height: 6, borderRadius: 3 },
+  cell: { minHeight: 124, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14 },
 });

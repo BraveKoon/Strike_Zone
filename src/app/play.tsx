@@ -133,10 +133,19 @@ export default function Play() {
         </View>
       </View>
 
-      {first && idx === 0 ? (
-        <Muted size={14} weight="700" center>공이 존에 조금이라도 걸리면 스트라이크!</Muted>
+      {phase === 'reveal' && current ? (
+        <View style={[styles.verdict, { backgroundColor: current.correct ? '#E4F1E8' : '#FBE9E5' }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <T size={16} weight="800" color={current.correct ? OK : BAD}>
+            {current.userCall === 'timeout' ? '시간 초과' : current.correct ? '정답!' : '아쉬워요'}
+            {current.correct ? `  +${current.score}` : ''}
+          </T>
+        </View>
+      ) : first && idx === 0 ? (
+        <View style={styles.tip}>
+          <T size={14} weight="700" center>공이 존(네모)에 조금이라도 걸리면 스트라이크!</T>
+        </View>
       ) : (
-        <Muted size={13} weight="700" center>{phase === 'decide' ? '공이 멈췄어요. 판정하세요!' : phase === 'flight' ? '투구 중…' : ' '}</Muted>
+        <Muted size={14} weight="700" center>{phase === 'decide' ? '공이 멈췄어요. 판정하세요!' : '투구 중…'}</Muted>
       )}
 
       <Stage
@@ -158,8 +167,8 @@ export default function Play() {
         <Button big label={last ? '결과 보기' : '다음 투구'} onPress={next} accessibilityHint="누르지 않아도 잠시 후 자동으로 넘어가요" />
       ) : (
         <View style={styles.row}>
-          <Button big style={{ flex: 1 }} label="스트라이크" disabled={phase !== 'decide'} onPress={() => answer('strike')} quiet />
-          <Button big style={{ flex: 1 }} variant="secondary" label="볼" disabled={phase !== 'decide'} onPress={() => answer('ball')} quiet />
+          <Button big style={{ flex: 1 }} label="스트라이크" sub="존에 걸리면" disabled={phase !== 'decide'} onPress={() => answer('strike')} quiet />
+          <Button big style={{ flex: 1 }} variant="secondary" label="볼" sub="존 밖이면" disabled={phase !== 'decide'} onPress={() => answer('ball')} quiet />
         </View>
       )}
     </Screen>
@@ -178,6 +187,8 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 8 },
   dot: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: LINE, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', gap: 12 },
+  verdict: { alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999 },
+  tip: { alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE },
   timerTrack: { height: 6, borderRadius: 3, backgroundColor: SURFACE_2, overflow: 'hidden' },
   timerFill: { height: 6, width: '100%', transformOrigin: 'left' },
 });
